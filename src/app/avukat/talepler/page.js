@@ -32,6 +32,7 @@ export default function AvukatTalepler() {
   const [islemYukleniyor, setIslemYukleniyor] = useState(null);
   const [ustlenYukleniyor, setUstlenYukleniyor] = useState(null);
   const [tamamlaYukleniyor, setTamamlaYukleniyor] = useState(null);
+  const [birakYukleniyor, setBirakYukleniyor] = useState(null);
   const [hata, setHata] = useState(null);
 
   async function talebiUstlen(talepId) {
@@ -82,6 +83,33 @@ export default function AvukatTalepler() {
 
     setTalepler((oncekiler) => oncekiler.map((t) => (t.id === talepId ? { ...t, durum } : t)));
     setIslemYukleniyor(null);
+  }
+
+  async function talebiBirak(talepId) {
+    if (!window.confirm("Bu talebi bırakırsan talep havuza döner ve başka bir avukat üstlenebilir. Emin misin?")) return;
+
+    setHata(null);
+    setBirakYukleniyor(talepId);
+
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    const yanit = await fetch("/api/talep/birak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },
+      body: JSON.stringify({ randevuTalepId: talepId }),
+    });
+    const sonuc = await yanit.json();
+
+    if (!yanit.ok) {
+      setHata(typeof sonuc.hata === "string" ? sonuc.hata : "Talep bırakılamadı.");
+      setBirakYukleniyor(null);
+      return;
+    }
+
+    setTalepler((oncekiler) => oncekiler.filter((t) => t.id !== talepId));
+    setBirakYukleniyor(null);
   }
 
   async function mesajGorusmesiniTamamla(talepId) {
@@ -320,6 +348,16 @@ export default function AvukatTalepler() {
                         <span className="text-xs text-white/40">
                           {talep.paket_dakika} dk paket · görüşme bitince otomatik tamamlanır.
                         </span>
+                        {talep.tur === "genel" && !talep.gorusme_baslangic_zamani && (
+                          <button
+                            onClick={() => talebiBirak(talep.id)}
+                            disabled={birakYukleniyor === talep.id}
+                            className="ml-auto flex items-center gap-1.5 rounded-md border border-red-500/30 px-3 py-1.5 text-xs font-semibold text-red-400 transition hover:bg-red-500/10 disabled:opacity-60"
+                          >
+                            {birakYukleniyor === talep.id && <Spinner className="h-3.5 w-3.5" />}
+                            Talebi bırak
+                          </button>
+                        )}
                       </div>
                     )}
 
