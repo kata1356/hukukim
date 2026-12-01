@@ -51,6 +51,16 @@ export async function POST(request) {
     return NextResponse.json({ hata: "Bu görüşme tamamlanabilir durumda değil." }, { status: 400 });
   }
 
+  // Görüntülü görüşme hiç başlamadıysa (iki taraf odaya girmediyse) tamamlanamaz: aksi halde
+  // avukata görüşme yapmadan kazanç yazılır, müvekkilin ödemesi/deneme hakkı boşa gider.
+  // Avukat bunun yerine talebi bırakabilir (/api/talep/birak), talep havuza döner.
+  if (talep.gorusme_sekli === "goruntulu" && !talep.gorusme_baslangic_zamani) {
+    return NextResponse.json(
+      { hata: "Görüşme henüz başlamadı. Görüşmeyi yapamayacaksan talebi bırakabilirsin." },
+      { status: 400 }
+    );
+  }
+
   const sonuc = await gorusmeyiTamamla(talep);
   if (sonuc.hata) {
     return NextResponse.json({ hata: "Görüşme tamamlanamadı." }, { status: 500 });
