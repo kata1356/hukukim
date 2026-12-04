@@ -36,6 +36,7 @@ const MENU = [
   { etiket: "Mevzuat", href: "/admin/icerik/mevzuat", Icon: IconKitap },
   { etiket: "Yöneticiler", href: "/admin/yoneticiler", Icon: IconKalkan },
   { etiket: "Denetim Kaydı", href: "/admin/denetim", Icon: IconTarihce },
+  { etiket: "Video Atölyesi", href: "/admin/video-atolyesi", Icon: IconYayin },
   { etiket: "Ödeme Testi", href: "/odeme/test", Icon: IconEtiket },
 ];
 
