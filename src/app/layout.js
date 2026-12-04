@@ -1,6 +1,7 @@
 import { Sora, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import CerezBilgilendirme from "@/components/CerezBilgilendirme";
+import MetaPixel from "@/components/MetaPixel";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }) {
       <body className="min-h-full flex flex-col">
         {children}
         <CerezBilgilendirme />
+        <MetaPixel />
         <Analytics />
       </body>
     </html>

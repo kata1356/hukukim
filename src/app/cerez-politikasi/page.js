@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function CerezPolitikasi() {
   return (
-    <YasalSayfaShell baslik="Çerez Politikası" guncellemeTarihi="18 Kasım 2026">
+    <YasalSayfaShell baslik="Çerez Politikası" guncellemeTarihi="4 Aralık 2026">
       <p>
         Bu politika, Hukukim web sitesinde çerezlerin ve benzeri tarayıcı
         depolama teknolojilerinin neden ve nasıl kullanıldığını açıklar.
@@ -17,9 +17,10 @@ export default function CerezPolitikasi() {
 
       <h2>1. Kullandığımız Çerezler</h2>
       <p>
-        Hukukim yalnızca hizmetin çalışması için zorunlu olan çerezleri ve
-        tarayıcı depolamasını kullanır. Pazarlama veya reklam amaçlı çerez
-        kullanmayız.
+        Hukukim, hizmetin çalışması için zorunlu olan çerezleri ve tarayıcı
+        depolamasını her zaman kullanır. Reklam ölçüm çerezlerini
+        (Meta Pixel) yalnızca sen çerez çubuğunda &quot;Kabul et&quot; dersen
+        kullanırız; &quot;Yalnızca zorunlu&quot; seçersen yüklenmez.
       </p>
       <ul>
         <li>
@@ -36,6 +37,15 @@ export default function CerezPolitikasi() {
           iyzico, ödemenin güvenliği ve doğrulaması için kendi çerezlerini
           kullanabilir. Bu çerezler iyzico tarafından yönetilir; kart
           bilgilerin Hukukim tarafından saklanmaz.
+        </li>
+        <li>
+          <strong>Reklam ölçümü (isteğe bağlı, onayınla):</strong> Meta
+          Platforms (Facebook ve Instagram) tarafından sağlanan Meta Pixel,
+          reklamlarımızın kaç kişiyi sitemize ve avukat kaydına getirdiğini
+          ölçmek için kullanılır. Yalnızca herkese açık sayfalarda ve avukat
+          kayıt sayfasında çalışır; giriş yapılan hesap sayfalarında, ödeme ve
+          şifre sayfalarında çalışmaz. Tercihini temizleyip yeniden seçmek
+          için tarayıcının site verilerini silebilirsin.
         </li>
         <li>
           <strong>Ziyaret istatistikleri:</strong> Sitenin performansını

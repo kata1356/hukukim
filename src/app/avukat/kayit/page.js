@@ -19,6 +19,7 @@ import BelgeYukleme from "@/components/BelgeYukleme";
 import TelefonDogrulama from "@/components/TelefonDogrulama";
 import { SMS_DOGRULAMA } from "@/lib/smsAyar";
 import { IconOnay } from "@/components/icons";
+import { metaOlay } from "@/lib/metaPixel";
 
 export default function AvukatKayit() {
   const router = useRouter();
@@ -252,6 +253,9 @@ export default function AvukatKayit() {
       setYukleniyor(false);
       return;
     }
+
+    // Reklam ölçümü: kayıt tamamlandı (kişisel veri gönderilmez, çerez onayı yoksa hiçbir şey olmaz).
+    metaOlay("CompleteRegistration");
 
     if (data.session) {
       const sonuc = await oturumuTamamla(data.session);
