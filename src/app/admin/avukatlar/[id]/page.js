@@ -172,7 +172,7 @@ export default function AdminAvukatDetay() {
       .select("dogrulanmis")
       .maybeSingle();
     if (error) {
-      setHata("Doğrulama durumu güncellenirken bir hata oluştu.");
+      setHata(`Doğrulama durumu güncellenirken bir hata oluştu: ${error.message}`);
       return;
     }
     if (!guncel || guncel.dogrulanmis !== !avukat.dogrulanmis) {

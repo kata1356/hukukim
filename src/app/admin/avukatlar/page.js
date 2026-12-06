@@ -94,7 +94,7 @@ export default function AdminAvukatlar() {
       .maybeSingle();
 
     if (error) {
-      setHata("Doğrulama durumu güncellenirken bir hata oluştu.");
+      setHata(`Doğrulama durumu güncellenirken bir hata oluştu: ${error.message}`);
       setIslemYukleniyor(null);
       return;
     }
