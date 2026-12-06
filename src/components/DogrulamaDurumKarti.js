@@ -21,7 +21,7 @@ export default function DogrulamaDurumKarti({ profil }) {
               ? "Ekibimiz kimlik ve baro kartını kontrol ediyor. Onaylanınca talepler otomatik olarak açılır."
               : reddedildi
                 ? `${profil.belge_notu ? `${profil.belge_notu} ` : ""}Belgelerini yeniden yükleyebilirsin.`
-                : "Doğrulanana kadar talepleri göremez, randevu alamaz ve müvekkillerle iletişime geçemezsin. Kimlik ve baro kartını yükleyerek başla."}
+                : "Talepler sayfasında havuzdan bir talebin özetini görebilirsin. Tüm talepleri görmek, üstlenmek ve müvekkillerle görüşmek için kimlik ve baro kartını yükleyerek doğrulanman gerekir."}
           </p>
         </div>
         {!incelemede && (

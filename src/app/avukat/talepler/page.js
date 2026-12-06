@@ -14,6 +14,7 @@ import GorusmeSekliEtiketi from "@/components/GorusmeSekliEtiketi";
 import VideoGorusmeButonu from "@/components/VideoGorusmeButonu";
 import SikayetButonu from "@/components/SikayetButonu";
 import DogrulamaDurumKarti from "@/components/DogrulamaDurumKarti";
+import TalepOnizleme from "@/components/TalepOnizleme";
 import { IconKonum, IconUzmanlik, IconOnay, IconRed, IconTakvim, IconYildirim } from "@/components/icons";
 
 const FILTRELER = [
@@ -156,7 +157,10 @@ export default function AvukatTalepler() {
       aciklama="Şehrine ve uzmanlığına uygun açık talepler ile senin üstlendiğin görüşmeler."
     >
       {!profil.dogrulanmis ? (
-        <DogrulamaDurumKarti profil={profil} />
+        <>
+          <DogrulamaDurumKarti profil={profil} />
+          <TalepOnizleme />
+        </>
       ) : (
         <>
           <div className="flex gap-1 rounded-lg bg-white/5 p-1 sm:w-fit">
