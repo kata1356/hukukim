@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import GorusmeSekliEtiketi from "@/components/GorusmeSekliEtiketi";
+import GuvenNotu from "@/components/GuvenNotu";
 import { IconKonum, IconUzmanlik, IconYildirim } from "@/components/icons";
 
 // Doğrulanmamış avukata havuzdan tek bir talebin özetini (müvekkil bilgisi olmadan) ve kilitli talep sayısını gösterir.
@@ -62,6 +63,8 @@ export default function TalepOnizleme() {
           🔒 Havuzda {kilitli} talep daha var. Hesabını doğrulayınca hepsini görebilir ve üstlenebilirsin.
         </p>
       )}
+
+      <GuvenNotu />
 
       <Link
         href="/avukat/profil#kimlik-dogrulama"
