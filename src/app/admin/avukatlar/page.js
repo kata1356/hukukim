@@ -74,10 +74,12 @@ export default function AdminAvukatlar() {
   async function dogrulamaDegistir(avukat) {
     setHata(null);
 
-    // Veritabanı da bunu zorunlu kılar: belge onaylanmadan avukat doğrulanamaz.
+    // Belge onaylanmamışsa da yönetici kendi takdiriyle doğrulayabilir; yalnızca uyarı ve onay istenir.
     if (!avukat.dogrulanmis && (avukat.belge_durumu !== "onaylandi" || !avukat.kimlik_belge_yolu || !avukat.baro_karti_yolu)) {
-      setHata(`${avukat.ad_soyad}: kimlik ve baro kartı yüklenip onaylanmadan doğrulanamaz. Avukatın detay sayfasından belgeleri inceleyip onaylayın.`);
-      return;
+      const onay = window.confirm(
+        `${avukat.ad_soyad} için kimlik/baro kartı onaylanmış değil. Yine de doğrulamak istiyor musunuz? Doğrulanan avukat rozet alır ve talepleri görüp üstlenebilir.`
+      );
+      if (!onay) return;
     }
 
     setIslemYukleniyor(avukat.id);
