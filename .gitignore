@@ -44,3 +44,8 @@ next-env.d.ts
 
 # Tanitim videosu uretim ciktilari
 /brag-output/
+
+# playwright
+/testler/sonuc/
+/playwright-report/
+/test-results/

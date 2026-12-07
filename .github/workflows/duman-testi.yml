@@ -1,0 +1,40 @@
+name: Duman testi (canlı site)
+
+# Canlı siteyi her sabah bir ziyaretçi gibi gezer. Veri değiştirmez, hesap açmaz.
+# Kırmızı çıkarsa GitHub, hesabına e-posta ile bildirir.
+on:
+  schedule:
+    - cron: "0 5 * * *" # her gün 08:00 (Türkiye saati)
+  workflow_dispatch: # elle de çalıştırılabilir
+  push:
+    branches: [main]
+    paths:
+      - "testler/**"
+      - "playwright.config.mjs"
+      - ".github/workflows/duman-testi.yml"
+
+jobs:
+  duman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+        env:
+          CI: "true"
+          TEST_URL: https://hukukim.com
+      - name: Hata raporunu sakla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-raporu
+          path: |
+            playwright-report/
+            testler/sonuc/
+          retention-days: 14
