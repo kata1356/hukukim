@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function CerezPolitikasi() {
   return (
-    <YasalSayfaShell baslik="Çerez Politikası" guncellemeTarihi="4 Aralık 2026">
+    <YasalSayfaShell baslik="Çerez Politikası" guncellemeTarihi="7 Aralık 2026">
       <p>
         Bu politika, Hukukim web sitesinde çerezlerin ve benzeri tarayıcı
         depolama teknolojilerinin neden ve nasıl kullanıldığını açıklar.
@@ -46,6 +46,14 @@ export default function CerezPolitikasi() {
           kayıt sayfasında çalışır; giriş yapılan hesap sayfalarında, ödeme ve
           şifre sayfalarında çalışmaz. Tercihini temizleyip yeniden seçmek
           için tarayıcının site verilerini silebilirsin.
+        </li>
+        <li>
+          <strong>Kayıt kaynağı bilgisi:</strong> Bir reklamdan veya
+          bağlantıdan geldiysen, sayfa adresindeki reklam etiketi (ör.
+          utm_source) kayıt olana kadar tarayıcında küçük bir kayıt olarak
+          tutulur. Avukat kaydı sırasında hangi kanaldan geldiğini anlamak
+          için kullanılır; kişisel bilgi içermez, üçüncü kişilerle
+          paylaşılmaz. Tarayıcının site verilerini silerek kaldırabilirsin.
         </li>
         <li>
           <strong>Ziyaret istatistikleri:</strong> Sitenin performansını
