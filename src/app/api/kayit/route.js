@@ -45,6 +45,19 @@ export async function POST(request) {
   delete profil.dogrulanmis;
   delete profil.belge_durumu;
 
+  // Kayıt kaynağı (isteğe bağlı) profil satırına doğrudan eklenmez; kayıt başarılı olduktan sonra
+  // ayrıca ve hata vermeden yazılır, böylece ilgili sütunlar henüz yoksa kayıt bozulmaz.
+  const metinTemizle = (deger) => (typeof deger === "string" ? deger.trim().slice(0, 100) || null : null);
+  const kaynakBilgisi = {
+    kaynak: metinTemizle(profil.kaynak),
+    utm_source: metinTemizle(profil.kaynak_bilgisi?.utm_source),
+    utm_medium: metinTemizle(profil.kaynak_bilgisi?.utm_medium),
+    utm_campaign: metinTemizle(profil.kaynak_bilgisi?.utm_campaign),
+    utm_content: metinTemizle(profil.kaynak_bilgisi?.utm_content),
+  };
+  delete profil.kaynak;
+  delete profil.kaynak_bilgisi;
+
   // Avukat kaydı için Avukat Hizmet Sözleşmesi onayı zorunludur. Onay bilgisi profil
   // satırına istemciden değil, sunucuda (aşağıda) yazılır.
   const sozlesmeKabul = profil.sozlesme_kabul === true;
@@ -91,6 +104,12 @@ export async function POST(request) {
   }
 
   if (rol === "avukat") {
+    const kaynakDolu = Object.values(kaynakBilgisi).some(Boolean);
+    if (kaynakDolu) {
+      const { error: kaynakHatasi } = await supabaseAdmin.from("avukatlar").update(kaynakBilgisi).eq("id", kullanici.id);
+      if (kaynakHatasi) console.warn("Kayıt kaynağı yazılamadı (supabase-kayit-kaynagi.sql çalıştırıldı mı?):", kaynakHatasi.message);
+    }
+
     const sonuc = await sozlesmeOnayiniKaydet(kullanici.id, request);
     if (sonuc.hata) {
       // Profil oluştu; onay kaydı yazılamadıysa avukat panele girişte sözleşmeyi yeniden onaylar.
@@ -105,6 +124,7 @@ export async function POST(request) {
         satirlar: [
           `${profil.ad_soyad ?? "—"} · ${profil.sehir ?? "—"} · Baro sicil no: ${profil.baro_sicil_no ?? "—"}`,
           `İletişim: ${kullanici.email ?? "—"}${profil.telefon ? " · " + profil.telefon : ""}`,
+          `Kaynak: ${kaynakBilgisi.kaynak ?? "belirtilmedi"}${kaynakBilgisi.utm_source ? ` · reklam etiketi: ${kaynakBilgisi.utm_source}${kaynakBilgisi.utm_campaign ? "/" + kaynakBilgisi.utm_campaign : ""}` : ""}`,
           "Kimlik ve baro kartı belgeleri henüz yüklenmedi, yüklenince ayrıca haber verilecek.",
         ],
         link: `/admin/avukatlar/${kullanici.id}`,

@@ -20,6 +20,7 @@ import TelefonDogrulama from "@/components/TelefonDogrulama";
 import { SMS_DOGRULAMA } from "@/lib/smsAyar";
 import { IconOnay } from "@/components/icons";
 import { metaOlay } from "@/lib/metaPixel";
+import { kayitKaynagiGetir, KAYNAK_SECENEKLERI } from "@/lib/kayitKaynagi";
 
 export default function AvukatKayit() {
   const router = useRouter();
@@ -36,6 +37,7 @@ export default function AvukatKayit() {
     baroSicilNo: "",
     sehir: "",
     biyografi: "",
+    kaynak: "",
   });
   const [uzmanlikSecimi, setUzmanlikSecimi] = useState([]);
   const [kvkkOnay, setKvkkOnay] = useState(false);
@@ -181,6 +183,8 @@ export default function AvukatKayit() {
           biyografi: form.biyografi,
           kvkk_onay: kvkkOnay,
           sozlesme_kabul: sozlesmeOnay,
+          kaynak: form.kaynak,
+          kaynak_bilgisi: kayitKaynagiGetir(),
         },
       },
     });
@@ -230,6 +234,8 @@ export default function AvukatKayit() {
             biyografi: form.biyografi,
             kvkk_onay: kvkkOnay,
           sozlesme_kabul: sozlesmeOnay,
+            kaynak: form.kaynak,
+            kaynak_bilgisi: kayitKaynagiGetir(),
           },
           web_sitesi: webSitesi,
         },
@@ -549,6 +555,20 @@ export default function AvukatKayit() {
             {SEHIRLER.map((s) => (
               <option key={s} value={s}>
                 {s}
+              </option>
+            ))}
+          </TextField>
+          <TextField
+            label="Bizi nereden duydun? (isteğe bağlı)"
+            id="kaynak"
+            as="select"
+            value={form.kaynak}
+            onChange={(e) => alanGuncelle("kaynak", e.target.value)}
+          >
+            <option value="">Seçmek istersen</option>
+            {KAYNAK_SECENEKLERI.map((k) => (
+              <option key={k} value={k}>
+                {k}
               </option>
             ))}
           </TextField>

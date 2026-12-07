@@ -204,6 +204,12 @@ export default function AdminAvukatDetay() {
         <div className="flex-1">
           <p className="font-bold text-white">{avukat.ad_soyad}</p>
           <p className="text-sm text-white/50">{avukat.email}</p>
+          {(avukat.kaynak || avukat.utm_source) && (
+            <p className="text-xs text-white/40">
+              Kaynak: {avukat.kaynak ?? "belirtilmedi"}
+              {avukat.utm_source ? ` · reklam etiketi: ${avukat.utm_source}${avukat.utm_campaign ? "/" + avukat.utm_campaign : ""}` : ""}
+            </p>
+          )}
           <div className="mt-1.5">
             <DogrulamaRozeti dogrulanmis={avukat.dogrulanmis} />
           </div>

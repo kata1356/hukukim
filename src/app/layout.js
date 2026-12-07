@@ -2,6 +2,7 @@ import { Sora, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import CerezBilgilendirme from "@/components/CerezBilgilendirme";
 import MetaPixel from "@/components/MetaPixel";
+import KaynakYakala from "@/components/KaynakYakala";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -57,6 +58,7 @@ export default function RootLayout({ children }) {
         {children}
         <CerezBilgilendirme />
         <MetaPixel />
+        <KaynakYakala />
         <Analytics />
       </body>
     </html>
