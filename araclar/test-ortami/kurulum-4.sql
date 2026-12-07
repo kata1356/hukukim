@@ -56,7 +56,7 @@ NOTIFY pgrst, 'reload schema';
 
 
 -- ======================== supabase-ai-limit.sql ========================
-commis
+-- (depodaki dosya bozuk/yarim: yalnizca 'commis' iceriyor, test paketinde atlandi)
 
 -- ======================== supabase-cron-5dk.sql ========================
 

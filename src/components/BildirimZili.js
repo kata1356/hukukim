@@ -24,12 +24,14 @@ export default function BildirimZili() {
 
   useEffect(() => {
     let kanal;
+    // Bileşen, kanal daha oluşmadan kapanırsa (sayfa değişimi) sonradan kanal açmayalım.
+    let iptalEdildi = false;
 
     async function baslat() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user || iptalEdildi) return;
 
       const { data } = await supabase
         .from("bildirimler")
@@ -37,10 +39,12 @@ export default function BildirimZili() {
         .eq("kullanici_id", user.id)
         .order("created_at", { ascending: false })
         .limit(20);
+      if (iptalEdildi) return;
       setBildirimler(data ?? []);
 
+      // Her açılışta benzersiz kanal adı: aynı adlı, hâlâ kapanmamış bir kanalla çakışmaz.
       kanal = supabase
-        .channel(`bildirimler-${user.id}`)
+        .channel(`bildirimler-${user.id}-${Math.random().toString(36).slice(2, 10)}`)
         .on(
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "bildirimler", filter: `kullanici_id=eq.${user.id}` },
@@ -53,6 +57,7 @@ export default function BildirimZili() {
 
     baslat();
     return () => {
+      iptalEdildi = true;
       if (kanal) supabase.removeChannel(kanal);
     };
   }, []);

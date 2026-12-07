@@ -300,8 +300,15 @@ export default function AvukatKayit() {
         />
         <p className="mt-4 text-xs leading-relaxed text-white/40">
           Belgeler yalnızca doğrulama ekibimiz tarafından görülür, özel bir klasörde saklanır
-          ve kimlik doğrulaması dışında kullanılmaz. Doğrulama tamamlanana kadar talepleri göremezsin.
+          ve kimlik doğrulaması dışında kullanılmaz. Doğrulanana kadar tüm talepleri göremez ve
+          üstlenemezsin; panelde havuzdan bir talebin özetini görebilirsin.
         </p>
+        <Link
+          href="/avukat/talepler"
+          className="mt-3 inline-block text-sm font-semibold text-turkuaz underline underline-offset-4 hover:text-turkuaz-parlak"
+        >
+          Şimdilik atla, panele geç
+        </Link>
       </AuthShell>
     );
   }

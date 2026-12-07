@@ -46,10 +46,12 @@ export default function DestekSohbeti() {
         .eq("kullanici_id", user.id)
         .order("created_at", { ascending: true })
         .limit(200);
-      if (!iptalEdildi) setMesajlar(data ?? []);
+      if (iptalEdildi) return;
+      setMesajlar(data ?? []);
 
+      // Benzersiz kanal adı: kapanmamış eski bir kanalla çakışıp "subscribe sonrası dinleyici eklenemez" hatası vermesin.
       kanal = supabase
-        .channel(`destek-${user.id}`)
+        .channel(`destek-${user.id}-${Math.random().toString(36).slice(2, 10)}`)
         .on(
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "destek_mesajlari", filter: `kullanici_id=eq.${user.id}` },

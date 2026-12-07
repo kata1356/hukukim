@@ -39,7 +39,7 @@ const kapali = [
 const env = { ...process.env };
 for (const k of kapali) env[k] = "";
 Object.assign(env, test, {
-  NEXT_PUBLIC_SMS_KAPALI: "true",
+  NEXT_PUBLIC_SMS_KAPALI: "1",
   SMS_KOD_TUZU: "test-ortami",
   CRON_SECRET: "test-ortami",
 });
