@@ -26,7 +26,8 @@ const ENV = envOku();
 const TEST_PROJE = ENV.NEXT_PUBLIC_SUPABASE_URL?.match(/https:\/\/([a-z0-9]+)\.supabase\.co/)?.[1] ?? null;
 const ihlaller = [];
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, testInfo) => {
+  testInfo.setTimeout(120_000); // geliştirme sunucusu sayfaları ilk açılışta derler, yavaş olabilir
   expect(TEST_PROJE, ".env.test içinde test projesi bulunamadı").toBeTruthy();
   ihlaller.length = 0;
   await page.route(/\.supabase\.co/, (route) => {
@@ -128,6 +129,50 @@ async function avukatKaydiniOku(email) {
   return (await yanit.json())[0];
 }
 
+
+// Test projesinde (service role ile) yönetici hesabı oluşturur. Yalnızca test projesinde çalışır.
+async function yoneticiOlustur() {
+  const url = ENV.NEXT_PUBLIC_SUPABASE_URL;
+  const anahtar = ENV.SUPABASE_SERVICE_ROLE_KEY;
+  expect(url).toContain(TEST_PROJE);
+  const k = sahteKimlik("yonetici");
+  const baslik = { apikey: anahtar, Authorization: `Bearer ${anahtar}`, "Content-Type": "application/json" };
+  const olustur = await fetch(`${url}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: baslik,
+    body: JSON.stringify({ email: k.email, password: k.sifre, email_confirm: true }),
+  });
+  expect(olustur.ok, "Yönetici hesabı oluşturulamadı").toBeTruthy();
+  const kullanici = await olustur.json();
+  const ekle = await fetch(`${url}/rest/v1/yoneticiler`, {
+    method: "POST",
+    headers: baslik,
+    body: JSON.stringify({ id: kullanici.id, ad_soyad: "Test Yönetici", email: k.email }),
+  });
+  expect(ekle.ok, "yoneticiler kaydı eklenemedi").toBeTruthy();
+  return k;
+}
+
+async function dbOku(yol) {
+  const url = ENV.NEXT_PUBLIC_SUPABASE_URL;
+  const anahtar = ENV.SUPABASE_SERVICE_ROLE_KEY;
+  const yanit = await fetch(`${url}/rest/v1/${yol}`, { headers: { apikey: anahtar, Authorization: `Bearer ${anahtar}` } });
+  return yanit.json();
+}
+
+async function muvekkilKaydiOl(page, k) {
+  await page.goto("/muvekkil/kayit", { waitUntil: "networkidle" });
+  await cerezKapat(page);
+  await page.fill("#adSoyad", "Test Müvekkil");
+  if (await page.locator("#telefon").count()) await page.fill("#telefon", k.telefon);
+  await page.fill("#email", k.email);
+  await page.fill("#sifre", k.sifre);
+  const onaylar = page.locator("form input[type=checkbox]");
+  for (let i = 0; i < (await onaylar.count()); i++) await onaylar.nth(i).check({ force: true });
+  await page.locator("form button[type=submit]").first().click();
+  await expect(page).toHaveURL(/\/muvekkil\/panel/, { timeout: 45_000 });
+}
+
 // ---------- Testler ----------
 test("Avukat kaydı: form doldurulunca hesap açılıyor ve sonraki adıma geçiliyor", async ({ page }) => {
   const k = sahteKimlik("avukat");
@@ -196,4 +241,80 @@ test("Reklam etiketiyle gelen avukat: etiket kaydediliyor, doğrulanmamış hâl
 
   await page.screenshot({ path: "testler/sonuc/avukat-onizleme.png", fullPage: true });
   expect(konsolHatalari, "Tarayıcı hataları").toEqual([]);
+});
+
+test("Müvekkil, acil avukat formundan (ücretsiz deneme) talep oluşturabiliyor", async ({ page }) => {
+  const k = sahteKimlik("muvekkil-talep");
+  const konsolHatalari = hataTopla(page);
+  await muvekkilKaydiOl(page, k);
+
+  await page.goto("/acil-avukat", { waitUntil: "networkidle" });
+  await page.selectOption("#acilSehir", "İstanbul");
+  await page.selectOption("#acilUzmanlik", "Gayrimenkul Hukuku");
+  if (await page.locator("#acilTelefon").count()) await page.fill("#acilTelefon", k.telefon);
+  await page.fill("#acilAciklama", "Ev sahibim depozitomu iade etmiyor, ne yapabilirim? Acil yardım lazım.");
+  await page.getByRole("button", { name: /Acil Avukatımı Çağır/ }).click();
+
+  await expect(page).toHaveURL(/\/muvekkil\/panel/, { timeout: 45_000 });
+  await page.waitForTimeout(1500);
+  const talepler = await dbOku(
+    "randevu_talepleri?select=tur,acil,odeme_durumu,avukat_id,hedef_sehir,hedef_uzmanlik_alani&hedef_uzmanlik_alani=eq.Gayrimenkul%20Hukuku&acil=eq.true&order=created_at.desc&limit=1"
+  );
+  expect(talepler[0]?.tur).toBe("genel");
+  expect(talepler[0]?.odeme_durumu).toBe("muaf");
+  expect(talepler[0]?.avukat_id).toBeNull();
+  expect(konsolHatalari, "Tarayıcı hataları").toEqual([]);
+});
+
+test("Yönetici avukatı belgesiz doğruluyor, avukat talebi üstlenebiliyor", async ({ browser }) => {
+  await havuzTalebiHazirla();
+
+  // 1) Avukat kayıt olur ve belge ekranını atlayıp panele geçer.
+  const avukatBaglam = await browser.newContext();
+  const avukatSayfa = await avukatBaglam.newPage();
+  const avukatHatalari = hataTopla(avukatSayfa);
+  const k = sahteKimlik("avukat-onay");
+  await avukatSayfa.route(/\.supabase\.co/, (r) => (r.request().url().includes(`//${TEST_PROJE}.supabase.co`) ? r.continue() : r.abort()));
+  await avukatSayfa.goto("/avukat/kayit", { waitUntil: "networkidle" });
+  await cerezKapat(avukatSayfa);
+  await avukatFormunuDoldurVeGonder(avukatSayfa, k);
+  await expect(avukatSayfa.getByRole("heading", { name: /Kimliğini Doğrula/ })).toBeVisible({ timeout: 45_000 });
+  await avukatSayfa.getByRole("link", { name: /Şimdilik atla/ }).click();
+  await expect(avukatSayfa).toHaveURL(/\/avukat\/talepler/);
+  await expect(avukatSayfa.getByText("Şu an havuzda bekleyen bir talep")).toBeVisible();
+  const avukat = (await dbOku(`avukatlar?select=id,dogrulanmis&email=eq.${encodeURIComponent(k.email)}`))[0];
+  expect(avukat.dogrulanmis).toBe(false);
+
+  // 2) Yönetici giriş yapıp avukatı doğrular (belge yüklenmemiş olsa da uyarıyı onaylayarak).
+  const yonetici = await yoneticiOlustur();
+  const yoneticiBaglam = await browser.newContext();
+  const yoneticiSayfa = await yoneticiBaglam.newPage();
+  await yoneticiSayfa.route(/\.supabase\.co/, (r) => (r.request().url().includes(`//${TEST_PROJE}.supabase.co`) ? r.continue() : r.abort()));
+  yoneticiSayfa.on("dialog", (d) => d.accept());
+  await yoneticiSayfa.goto("/admin/giris", { waitUntil: "networkidle" });
+  await cerezKapat(yoneticiSayfa);
+  await yoneticiSayfa.fill("#email", yonetici.email);
+  await yoneticiSayfa.fill("#sifre", yonetici.sifre);
+  await yoneticiSayfa.locator("form button[type=submit]").first().click();
+  await expect(yoneticiSayfa).toHaveURL(/\/admin(?!\/giris)/, { timeout: 45_000 });
+  await yoneticiSayfa.goto(`/admin/avukatlar/${avukat.id}`, { waitUntil: "networkidle" });
+  await yoneticiSayfa.getByRole("button", { name: /^Doğrula$/ }).click();
+  await expect(yoneticiSayfa.getByRole("button", { name: /Doğrulamayı Kaldır/ })).toBeVisible({ timeout: 20_000 });
+  expect((await dbOku(`avukatlar?select=dogrulanmis&id=eq.${avukat.id}`))[0].dogrulanmis).toBe(true);
+
+  // 3) Avukat sayfayı yenileyince doğrulanmış olarak tüm havuzu görür ve talebi üstlenir.
+  await avukatSayfa.goto("/avukat/talepler", { waitUntil: "networkidle" });
+  await expect(avukatSayfa.getByText(/Açık Havuz/).first()).toBeVisible({ timeout: 20_000 });
+  await expect(avukatSayfa.getByText("Kira artışı itirazı").first()).toBeVisible();
+  await avukatSayfa.getByRole("button", { name: /Bu Talebi Üstlen/ }).first().click();
+  // "Taleplerim" sekme düğmesi hep görünür; işlemin bittiğini kartın "Kabul Edildi" durumundan anlarız.
+  await expect(avukatSayfa.getByText("Kabul Edildi").first()).toBeVisible({ timeout: 20_000 });
+
+  const ustlenilen = await dbOku(`randevu_talepleri?select=avukat_id,durum&avukat_id=eq.${avukat.id}`);
+  expect(ustlenilen.length, "Avukat talebi üstlenmiş olmalı").toBeGreaterThan(0);
+  expect(ustlenilen[0].durum).toBe("kabul");
+  expect(avukatHatalari, "Avukat tarafında tarayıcı hataları").toEqual([]);
+
+  await avukatBaglam.close();
+  await yoneticiBaglam.close();
 });
