@@ -112,6 +112,19 @@ export default function AdminAvukatDetay() {
     };
   }, [kimlikYolu, baroKartiYolu]);
 
+  // Avukat doğrulandığında ona onay e-postası gönderir. Hata kararı bozmaz; yalnızca bilgi mesajı verir.
+  async function onayEpostasiGonder() {
+    const { data: oturum } = await supabase.auth.getSession();
+    const yanit = await fetch("/api/admin/avukat-onay-bildir", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${oturum.session?.access_token ?? ""}` },
+      body: JSON.stringify({ avukatId: id }),
+    }).catch(() => null);
+    const sonuc = await yanit?.json().catch(() => ({}));
+    if (yanit?.ok) setBasari("Avukata onay e-postası gönderildi.");
+    else if (yanit?.status !== 429) setHata(sonuc?.hata ?? "Onay e-postası gönderilemedi.");
+  }
+
   async function belgeKarariVer(onay) {
     setHata(null);
     const alanlar = onay
@@ -136,6 +149,7 @@ export default function AdminAvukatDetay() {
     }
     setAvukat((onceki) => ({ ...onceki, ...alanlar }));
     setRedNotu("");
+    if (onay) await onayEpostasiGonder();
   }
 
   async function belgeHatirlat() {
@@ -182,6 +196,7 @@ export default function AdminAvukatDetay() {
       return;
     }
     setAvukat((onceki) => ({ ...onceki, dogrulanmis: guncel.dogrulanmis }));
+    if (guncel.dogrulanmis) await onayEpostasiGonder();
   }
 
   if (yukleniyor) {

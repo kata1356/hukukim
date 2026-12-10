@@ -9,8 +9,8 @@ import { SITE_URL } from "./site";
 const EN_FAZLA_AVUKAT = 30;
 
 // true: e-posta ve SMS yalnızca ACİL taleplerde gider; tüm genel taleplerde uygulama içi bildirim gider.
-// false yapılırsa e-posta ve SMS de tüm genel taleplerde gönderilir.
-const EPOSTA_VE_SMS_SADECE_ACIL = true;
+// false: e-posta tüm genel taleplerde de gider (avukatlar talebi ilk görsün). SMS yalnızca ACİL taleplerde gider.
+const EPOSTA_VE_SMS_SADECE_ACIL = false;
 
 // Kullanıcıdan gelen metin e-posta/SMS'e girmeden önce güvenli hale getirilir.
 function temizle(metin) {
@@ -77,6 +77,7 @@ export async function genelTalepBildir(talepId, { haricAvukatIds = [] } = {}) {
     if (bildirimHatasi) console.error("Talep bildirimi eklenemedi:", bildirimHatasi.message);
 
     if (EPOSTA_VE_SMS_SADECE_ACIL && !acil) return;
+    const smsGidecek = acil;
 
     // 2) E-posta ve 3) SMS. Anahtarlar tanımlı değilse ilgili adım atlanır/başarısız olur ve loglanır.
     const smsMetni = acil
@@ -108,7 +109,7 @@ export async function genelTalepBildir(talepId, { haricAvukatIds = [] } = {}) {
       }
 
       // SMS yalnızca doğrulanmış telefona gönderilir.
-      if (avukat.telefon && avukat.telefon_dogrulandi !== false) {
+      if (smsGidecek && avukat.telefon && avukat.telefon_dogrulandi !== false) {
         isler.push(smsGonder(avukat.telefon, smsMetni));
       }
 
