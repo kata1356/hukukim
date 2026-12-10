@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { turkceHataMesaji, emailZatenKayitliMi } from "@/lib/hataMesajlari";
 import AuthShell from "@/components/AuthShell";
 import TextField from "@/components/TextField";
+import { kayitKaynagiGetir } from "@/lib/kayitKaynagi";
 import KvkkOnay from "@/components/KvkkOnay";
 import Button from "@/components/Button";
 import Honeypot from "@/components/Honeypot";
@@ -164,6 +165,7 @@ export default function MuvekkilKayit() {
           ad_soyad: form.adSoyad,
           kvkk_onay: kvkkOnay,
           ...(telefon && { telefon }),
+          kaynak_bilgisi: kayitKaynagiGetir(),
         },
       },
     });
@@ -208,6 +210,7 @@ export default function MuvekkilKayit() {
             ad_soyad: form.adSoyad,
             kvkk_onay: kvkkOnay,
             ...(telefon && { telefon }),
+            kaynak_bilgisi: kayitKaynagiGetir(),
           },
           web_sitesi: webSitesi,
         },

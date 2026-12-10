@@ -103,12 +103,13 @@ export async function POST(request) {
     return NextResponse.json({ hata: eklemeHatasi }, { status: 400 });
   }
 
+  // Kayıt kaynağı hem avukat hem müvekkil için yazılır (hata kaydı bozmaz).
+  if (Object.values(kaynakBilgisi).some(Boolean)) {
+    const { error: kaynakHatasi } = await supabaseAdmin.from(tabloAdi).update(kaynakBilgisi).eq("id", kullanici.id);
+    if (kaynakHatasi) console.warn("Kayıt kaynağı yazılamadı (supabase-kayit-kaynagi.sql çalıştırıldı mı?):", kaynakHatasi.message);
+  }
+
   if (rol === "avukat") {
-    const kaynakDolu = Object.values(kaynakBilgisi).some(Boolean);
-    if (kaynakDolu) {
-      const { error: kaynakHatasi } = await supabaseAdmin.from("avukatlar").update(kaynakBilgisi).eq("id", kullanici.id);
-      if (kaynakHatasi) console.warn("Kayıt kaynağı yazılamadı (supabase-kayit-kaynagi.sql çalıştırıldı mı?):", kaynakHatasi.message);
-    }
 
     const sonuc = await sozlesmeOnayiniKaydet(kullanici.id, request);
     if (sonuc.hata) {
