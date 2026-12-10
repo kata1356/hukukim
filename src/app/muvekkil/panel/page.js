@@ -311,6 +311,22 @@ export default function MuvekkilPanel() {
         baslik={`Merhaba, ${profil.ad_soyad.split(" ")[0]}`}
         aciklama="Hukuki destek taleplerin ve görüşmelerin burada."
       >
+        {(!profil.telefon || !profil.sehir) && (
+          <div className="flex flex-col gap-3 rounded-lg border border-turkuaz/30 bg-turkuaz/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-white/80">
+              Avukatın seninle iletişime geçebilmesi için{" "}
+              <strong className="text-white">{[!profil.telefon && "telefon", !profil.sehir && "şehir"].filter(Boolean).join(" ve ")}</strong>{" "}
+              bilgini ekle. 30 saniye sürer.
+            </p>
+            <Link
+              href="/muvekkil/ayarlar"
+              className="shrink-0 rounded-lg bg-turkuaz px-4 py-2 text-center text-sm font-semibold text-gece"
+            >
+              Profili tamamla
+            </Link>
+          </div>
+        )}
+
         {beklenenTalep && (
           <div className="relative overflow-hidden rounded-lg border border-white/10 bg-gece-yuzey p-6 sm:p-8">
             <button

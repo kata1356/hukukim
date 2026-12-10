@@ -151,8 +151,8 @@ export default function MuvekkilKayit() {
     setHata(null);
 
     const telefon = telefonuHazirla(form.telefon);
-    if (telefon === null) {
-      setHata("Telefon numarası 11 haneli olmalı (05XXXXXXXXX).");
+    if (!telefon) {
+      setHata("Telefon numarası zorunlu: 11 haneli, 05XXXXXXXXX biçiminde yaz.");
       return;
     }
     setOauthYukleniyor(true);
@@ -191,8 +191,8 @@ export default function MuvekkilKayit() {
     setZatenKayitli(false);
 
     const telefon = telefonuHazirla(form.telefon);
-    if (telefon === null) {
-      setHata("Telefon numarası 11 haneli olmalı (05XXXXXXXXX).");
+    if (!telefon) {
+      setHata("Telefon numarası zorunlu: 11 haneli, 05XXXXXXXXX biçiminde yaz.");
       return;
     }
     setYukleniyor(true);
@@ -270,7 +270,8 @@ export default function MuvekkilKayit() {
             placeholder="Ör. Mehmet Demir"
           />
           <TextField
-            label="Telefon (isteğe bağlı)"
+            label="Telefon"
+          required
             id="oauthTelefon"
             type="tel"
             value={form.telefon}
@@ -380,7 +381,8 @@ export default function MuvekkilKayit() {
           placeholder="ornek@eposta.com"
         />
         <TextField
-          label="Telefon (isteğe bağlı)"
+          label="Telefon"
+          required
           id="telefon"
           type="tel"
           value={form.telefon}
