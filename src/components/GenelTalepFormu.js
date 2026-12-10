@@ -115,6 +115,10 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
           placeholder="Durumunu kısaca anlat."
         />
 
+        <p className="-mt-2 text-xs text-white/50">
+          Telefon, e-posta gibi iletişim bilgisi yazma. Görüşme Hukukim üzerinden yapılır, avukat bilgilerini görmez.
+        </p>
+
         <AIKonuAsistani
           aciklama={form.aciklama}
           onSonuc={(sonuc) => {

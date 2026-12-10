@@ -160,6 +160,10 @@ export default function AcilTalepFormu({ muvekkilProfil, ilkGorusmeMi, onBasaril
           placeholder="Durumunu birkaç cümleyle özetle, avukatlar bunu görecek."
         />
 
+        <p className="-mt-2 text-xs text-white/50">
+          Telefon, e-posta gibi iletişim bilgisi yazma. Görüşme Hukukim üzerinden yapılır, avukat bilgilerini görmez.
+        </p>
+
         <PaketSecici
           dakika={form.paketDakika}
           onDegis={(dakika) => alanGuncelle("paketDakika", dakika)}
