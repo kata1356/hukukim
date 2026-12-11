@@ -27,3 +27,8 @@ export function paketHesapla(dakika) {
   if (!Number.isInteger(sayi) || sayi < OZEL_DAKIKA_EN_AZ || sayi > OZEL_DAKIKA_EN_FAZLA) return null;
   return { dakika: sayi, tutar: sayi * OZEL_DAKIKA_UCRETI };
 }
+
+// Bakiyeye tek seferde yüklenebilecek tutar aralığı (TL, tam sayı).
+export const BAKIYE_EN_AZ = 100;
+export const BAKIYE_EN_COK = 5000;
+export const BAKIYE_HAZIR_TUTARLAR = [200, 500, 1000];

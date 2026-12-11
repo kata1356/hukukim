@@ -53,6 +53,7 @@ export default function VideoGorusmeButonu({ randevuTalepId, paketDakika, otomat
   const sureDolduRef = useRef(false);
   const bilinenPaketDakikaRef = useRef(Number(paketDakika || 0));
   const ekSurePollRef = useRef(null);
+  const [bakiye, setBakiye] = useState(0);
   const ekSureYukleniyorRef = useRef(false);
 
   function ekSureYukleniyorAyarla(deger) {
@@ -237,7 +238,28 @@ export default function VideoGorusmeButonu({ randevuTalepId, paketDakika, otomat
     }
   }
 
-  async function ekSureSatinAl(dakika) {
+  // Müvekkilin bakiyesi: ek süre teklifi açılınca bakiyeden tek dokunuşla ödeme seçeneği sunulur.
+  useEffect(() => {
+    if (!ekSureAlabilir || !odaUrl) return;
+    let iptal = false;
+    (async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase
+        .from("muvekkil_bakiyeleri")
+        .select("bakiye_miktari")
+        .eq("muvekkil_id", user.id)
+        .maybeSingle();
+      if (!iptal) setBakiye(Number(data?.bakiye_miktari || 0));
+    })();
+    return () => {
+      iptal = true;
+    };
+  }, [ekSureAlabilir, odaUrl]);
+
+  async function ekSureSatinAl(dakika, bakiyeden = false) {
     ekSureYukleniyorAyarla(true);
     setEkSureMesaji(null);
 
@@ -251,13 +273,24 @@ export default function VideoGorusmeButonu({ randevuTalepId, paketDakika, otomat
         "Content-Type": "application/json",
         Authorization: `Bearer ${session?.access_token}`,
       },
-      body: JSON.stringify({ randevuTalepId, dakika }),
+      body: JSON.stringify({ randevuTalepId, dakika, bakiyeden }),
     });
     const sonuc = await yanit.json();
 
     if (!yanit.ok) {
       setEkSureMesaji(sonuc.hata ?? "Ek süre alınamadı.");
       ekSureYukleniyorAyarla(false);
+      return;
+    }
+
+    if (sonuc.bakiyedenAlindi) {
+      const paket = EK_SURE_SECENEKLERI.find((p) => p.dakika === sonuc.ekDakika);
+      bilinenPaketDakikaRef.current += sonuc.ekDakika;
+      setEkSaniye((onceki) => onceki + sonuc.ekDakika * 60);
+      setBakiye((onceki) => Math.max(0, onceki - Number(paket?.tutar || 0)));
+      setEkSureMesaji(`+${sonuc.ekDakika} dakika eklendi!`);
+      ekSureYukleniyorAyarla(false);
+      sunuculaBaslat({ yenidenSenkron: true });
       return;
     }
 
@@ -433,15 +466,20 @@ export default function VideoGorusmeButonu({ randevuTalepId, paketDakika, otomat
                   {EK_SURE_SECENEKLERI.map((paket) => (
                     <button
                       key={paket.dakika}
-                      onClick={() => ekSureSatinAl(paket.dakika)}
+                      onClick={() => ekSureSatinAl(paket.dakika, bakiye >= paket.tutar)}
                       disabled={ekSureYukleniyor}
                       className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-turkuaz px-3 py-2 text-sm font-bold text-gece transition hover:bg-turkuaz-parlak disabled:opacity-60"
                     >
                       {ekSureYukleniyor ? <Spinner className="h-4 w-4" /> : <IconEtiket className="h-4 w-4" />}+
-                      {paket.dakika} dk · {paket.tutar} TL
+                      {paket.dakika} dk · {paket.tutar} TL{bakiye >= paket.tutar ? " (bakiyeden)" : ""}
                     </button>
                   ))}
                 </div>
+                {bakiye > 0 && (
+                  <p className="text-center text-[11px] text-white/50">
+                    Bakiyen: {bakiye.toLocaleString("tr-TR")} TL. Yeterliyse süre bakiyeden anında eklenir.
+                  </p>
+                )}
                 {ekSureMesaji && <p className="text-center text-xs text-white/60">{ekSureMesaji}</p>}
               </div>
             )}

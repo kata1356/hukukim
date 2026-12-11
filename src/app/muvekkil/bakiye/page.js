@@ -6,7 +6,10 @@ import { tarihFormatla } from "@/lib/gorusmeSekli";
 import { useMuvekkilProfili } from "@/lib/useMuvekkilProfili";
 import MuvekkilShell from "@/components/MuvekkilShell";
 import Spinner from "@/components/Spinner";
-import { IconOnay } from "@/components/icons";
+import Modal from "@/components/Modal";
+import IyzicoOdemeFormu from "@/components/IyzicoOdemeFormu";
+import { BAKIYE_EN_AZ, BAKIYE_EN_COK, BAKIYE_HAZIR_TUTARLAR } from "@/lib/odemeYardimci";
+import { IconOnay, IconCuzdan } from "@/components/icons";
 
 function ayAdi(anahtar) {
   const [yil, ay] = anahtar.split("-");
@@ -17,6 +20,71 @@ export default function MuvekkilOdemelerim() {
   const { profil, yukleniyor } = useMuvekkilProfili();
   const [kayitlar, setKayitlar] = useState([]);
   const [yuklendi, setYuklendi] = useState(false);
+  const [bakiye, setBakiye] = useState(0);
+  const [yuklemeAcik, setYuklemeAcik] = useState(false);
+  const [yuklenecekTutar, setYuklenecekTutar] = useState(500);
+  const [odemeIcerigi, setOdemeIcerigi] = useState(null);
+  const [yuklemeBaslatiliyor, setYuklemeBaslatiliyor] = useState(false);
+  const [yuklemeHatasi, setYuklemeHatasi] = useState(null);
+  const [yuklemeSonucu, setYuklemeSonucu] = useState(() => {
+    if (typeof window === "undefined") return null;
+    return new URLSearchParams(window.location.search).get("yukleme");
+  });
+  // Ödeme formu bir çerçevede açılır; ödeme bitince iyzico çerçeveyi bu sayfaya yönlendirir.
+  const cerceveIcinde = typeof window !== "undefined" && window.self !== window.top;
+
+  async function bakiyeGetir(id) {
+    const { data } = await supabase.from("muvekkil_bakiyeleri").select("bakiye_miktari").eq("muvekkil_id", id).maybeSingle();
+    setBakiye(Number(data?.bakiye_miktari || 0));
+  }
+
+  useEffect(() => {
+    if (!cerceveIcinde || !yuklemeSonucu) return;
+    window.parent.postMessage({ tip: "bakiye-yukleme", sonuc: yuklemeSonucu }, window.location.origin);
+  }, [cerceveIcinde, yuklemeSonucu]);
+
+  useEffect(() => {
+    if (cerceveIcinde) return;
+    function mesajAl(olay) {
+      if (olay.origin !== window.location.origin || olay.data?.tip !== "bakiye-yukleme") return;
+      setYuklemeSonucu(olay.data.sonuc);
+      setOdemeIcerigi(null);
+      setYuklemeAcik(false);
+      if (profil?.id) bakiyeGetir(profil.id);
+    }
+    window.addEventListener("message", mesajAl);
+    return () => window.removeEventListener("message", mesajAl);
+  }, [cerceveIcinde, profil?.id]);
+
+  useEffect(() => {
+    if (!profil?.id) return;
+    supabase
+      .from("muvekkil_bakiyeleri")
+      .select("bakiye_miktari")
+      .eq("muvekkil_id", profil.id)
+      .maybeSingle()
+      .then(({ data }) => setBakiye(Number(data?.bakiye_miktari || 0)));
+  }, [profil?.id]);
+
+  async function yuklemeyiBaslat() {
+    setYuklemeHatasi(null);
+    setYuklemeBaslatiliyor(true);
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    const yanit = await fetch("/api/bakiye/yukle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },
+      body: JSON.stringify({ tutar: Number(yuklenecekTutar) }),
+    });
+    const sonuc = await yanit.json().catch(() => ({}));
+    setYuklemeBaslatiliyor(false);
+    if (!yanit.ok) {
+      setYuklemeHatasi(sonuc.hata ?? "Ödeme başlatılamadı.");
+      return;
+    }
+    setOdemeIcerigi(sonuc.icerik);
+  }
 
   useEffect(() => {
     if (!profil?.id) return;
@@ -32,6 +100,14 @@ export default function MuvekkilOdemelerim() {
         setYuklendi(true);
       });
   }, [profil?.id]);
+
+  if (cerceveIcinde && yuklemeSonucu) {
+    return (
+      <div className="flex min-h-[200px] items-center justify-center bg-white p-6 text-center text-sm font-semibold text-gece">
+        {yuklemeSonucu === "basarili" ? "Ödeme alındı. Bakiyen güncelleniyor..." : "Ödeme tamamlanamadı."}
+      </div>
+    );
+  }
 
   if (yukleniyor || !yuklendi) {
     return (
@@ -59,6 +135,96 @@ export default function MuvekkilOdemelerim() {
 
   return (
     <MuvekkilShell profil={profil} baslik="Ödemelerim" aciklama="Görüşme paketlerin ve harcamalarının özeti.">
+      {yuklemeSonucu === "basarili" && (
+        <p className="rounded-xl bg-green-500/10 px-4 py-3 text-sm font-semibold text-green-400">
+          Ödemen alındı, bakiyen güncellendi.
+        </p>
+      )}
+      {yuklemeSonucu === "basarisiz" && (
+        <p className="rounded-xl bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-400">
+          Ödeme tamamlanamadı. Tekrar deneyebilirsin.
+        </p>
+      )}
+
+      <section className="flex flex-col gap-4 rounded-xl border border-turkuaz/30 bg-gece-yuzey p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-turkuaz/10 text-turkuaz">
+            <IconCuzdan className="h-6 w-6" />
+          </span>
+          <div>
+            <p className="text-xs text-white/50">Bakiyen</p>
+            <p className="font-heading text-3xl font-bold text-white">{bakiye.toLocaleString("tr-TR")} TL</p>
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 sm:items-end">
+          <button
+            onClick={() => {
+              setYuklemeHatasi(null);
+              setYuklemeAcik(true);
+            }}
+            className="rounded-full bg-turkuaz px-6 py-3 text-sm font-bold text-gece transition hover:bg-turkuaz-parlak"
+          >
+            Para yükle
+          </button>
+        </div>
+      </section>
+      <p className="flex items-start gap-2 rounded-xl bg-turkuaz/5 px-4 py-3 text-sm leading-relaxed text-white/70">
+        <IconOnay className="mt-0.5 h-4 w-4 shrink-0 text-turkuaz" />
+        Görüşme yarıda kesilmesin diye bakiyende yeterli tutar bulundur. Görüşmen biterken ek süreyi tek dokunuşla
+        bakiyenden alabilir, ödeme ekranıyla uğraşmadan konuşmaya devam edebilirsin.
+      </p>
+
+      {yuklemeAcik && (
+        <Modal baslik="Bakiye yükle" onKapat={() => { setYuklemeAcik(false); setOdemeIcerigi(null); }}>
+          {odemeIcerigi ? (
+            <IyzicoOdemeFormu icerik={odemeIcerigi} baslik="Bakiye yükleme ödemesi" className="h-[70vh] w-full rounded-lg bg-white" />
+          ) : (
+            <div className="flex flex-col gap-4">
+              <div className="grid grid-cols-3 gap-2">
+                {BAKIYE_HAZIR_TUTARLAR.map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setYuklenecekTutar(t)}
+                    className={`rounded-xl border px-3 py-3 text-sm font-bold transition ${
+                      Number(yuklenecekTutar) === t
+                        ? "border-turkuaz bg-turkuaz/10 text-turkuaz"
+                        : "border-white/10 text-white hover:border-white/30"
+                    }`}
+                  >
+                    {t} TL
+                  </button>
+                ))}
+              </div>
+              <label className="flex flex-col gap-1 text-xs text-white/60">
+                Ya da başka bir tutar yaz ({BAKIYE_EN_AZ} - {BAKIYE_EN_COK} TL)
+                <input
+                  type="number"
+                  min={BAKIYE_EN_AZ}
+                  max={BAKIYE_EN_COK}
+                  step="1"
+                  value={yuklenecekTutar}
+                  onChange={(e) => setYuklenecekTutar(e.target.value)}
+                  className="rounded-lg border border-white/10 bg-gece px-3 py-2 text-base text-white outline-none focus:border-turkuaz"
+                />
+              </label>
+              {yuklemeHatasi && <p className="text-sm text-red-400">{yuklemeHatasi}</p>}
+              <button
+                onClick={yuklemeyiBaslat}
+                disabled={yuklemeBaslatiliyor}
+                className="flex items-center justify-center gap-2 rounded-full bg-turkuaz px-5 py-3 text-sm font-bold text-gece transition hover:bg-turkuaz-parlak disabled:opacity-60"
+              >
+                {yuklemeBaslatiliyor && <Spinner className="h-4 w-4" />}
+                {Number(yuklenecekTutar) || 0} TL yükle
+              </button>
+              <p className="text-xs leading-relaxed text-white/40">
+                Ödeme iyzico güvenli ödeme altyapısıyla alınır. Kart bilgilerin Hukukim&apos;de saklanmaz. Kullanmadığın
+                bakiye için İptal ve İade Koşulları geçerlidir.
+              </p>
+            </div>
+          )}
+        </Modal>
+      )}
+
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
           { etiket: "Toplam ödenen", deger: `${toplam.toLocaleString("tr-TR")} TL`, vurgu: true },

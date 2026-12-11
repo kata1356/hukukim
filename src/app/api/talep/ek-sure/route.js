@@ -33,7 +33,7 @@ export async function POST(request) {
   }
 
   const kullanici = kullaniciVerisi.user;
-  const { randevuTalepId, dakika } = await request.json();
+  const { randevuTalepId, dakika, bakiyeden } = await request.json();
   const ekSurePaketi = EK_SURE_PAKETLERI.find((p) => p.dakika === Number(dakika)) ?? EK_SURE_PAKETLERI[0];
 
   if (!randevuTalepId) {
@@ -72,6 +72,55 @@ export async function POST(request) {
 
   if (!muvekkilProfili) {
     return NextResponse.json({ hata: "Müvekkil profili bulunamadı." }, { status: 404 });
+  }
+
+  // Bakiyeden ödeme: iyzico formu açmadan, görüşme kesilmeden süre anında eklenir.
+  if (bakiyeden) {
+    const iade = (tutar) => supabaseAdmin.rpc("bakiye_ekle", { p_muvekkil_id: kullanici.id, p_tutar: tutar });
+    const { data: dusum, error: dusumHatasi } = await supabaseAdmin.rpc("bakiye_dakika_dus", {
+      p_muvekkil_id: kullanici.id,
+      p_tutar: ekSurePaketi.tutar,
+    });
+    const dusulen = Number(dusum?.[0]?.dusulen_tutar ?? 0);
+    if (dusumHatasi || dusulen < ekSurePaketi.tutar) {
+      if (dusulen > 0) await iade(dusulen);
+      return NextResponse.json({ hata: "Bakiyen yetersiz. Bakiye yükleyebilir ya da kartla ödeyebilirsin.", yetersiz: true }, { status: 402 });
+    }
+
+    const { error: guncellemeHatasi } = await supabaseAdmin
+      .from("randevu_talepleri")
+      .update({
+        paket_dakika: Number(talep.paket_dakika || 0) + ekSurePaketi.dakika,
+        paket_tutari: Number(talep.paket_tutari || 0) + ekSurePaketi.tutar,
+        odeme_tutari: Number(talep.odeme_tutari || 0) + ekSurePaketi.tutar,
+      })
+      .eq("id", randevuTalepId);
+    if (guncellemeHatasi) {
+      await iade(ekSurePaketi.tutar);
+      return NextResponse.json({ hata: "Ek süre eklenemedi, bakiyen iade edildi." }, { status: 500 });
+    }
+
+    // Kayıt için bakiye ödemesini odemeler tablosuna işle (iyzico belirteci yok).
+    await supabaseAdmin.from("odemeler").insert({
+      merchant_oid: `EKB${ekSurePaketi.dakika}X${randevuTalepId.replace(/-/g, "").slice(0, 20)}${Date.now()}`.slice(0, 64),
+      ad_soyad: muvekkilProfili.ad_soyad,
+      email: muvekkilProfili.email,
+      tutar: ekSurePaketi.tutar,
+      test_modu: !IYZICO_CANLI,
+      durum: "basarili",
+      muvekkil_id: kullanici.id,
+      randevu_talep_id: randevuTalepId,
+    });
+
+    if (talep.gorusme_baslangic_zamani) {
+      try {
+        const yeniBitisMs = gorusmeBitisMs({ ...talep, paket_dakika: Number(talep.paket_dakika || 0) + ekSurePaketi.dakika });
+        await dailyOdaSuresiniAyarla(`hukukim-${randevuTalepId}`, yeniBitisMs + SURE_TOLERANSI_MS);
+      } catch (err) {
+        console.error("Bakiyeden ek süre sonrası oda süresi uzatılamadı:", err);
+      }
+    }
+    return NextResponse.json({ bakiyedenAlindi: true, ekDakika: ekSurePaketi.dakika });
   }
 
   // Sipariş numarası ek süre dakikasını taşır (EKP<dakika>X...); bildirim ucu paketi buradan çözer.

@@ -14,6 +14,9 @@ const EK_SURE_PAKETI = GORUSME_PAKETLERI[0];
 export function donusAdresiBul({ merchantOid, randevuTalepId, basarili }) {
   const durum = basarili ? "basarili" : "basarisiz";
   const oid = String(merchantOid ?? "");
+  if (oid.startsWith("BKY")) {
+    return `${ODEME_DONUS_ADRESI}/muvekkil/bakiye?yukleme=${durum}`;
+  }
   if (oid.startsWith("TLP") && randevuTalepId) {
     return `${ODEME_DONUS_ADRESI}/muvekkil/panel?talep=${randevuTalepId}&odeme=${durum}`;
   }
@@ -86,6 +89,18 @@ export async function odemeyiIsle(token) {
 
   // Daha önce işlenmiş (tekrar gelen sonuç): yapılacak bir şey yok.
   if (!odeme) return { ...temel, durum };
+
+  // Bakiye yükleme ("BKY"): tutarı müvekkilin bakiyesine ekle. Atomik güncelleme yalnızca ilk
+  // başarılı işlemde buraya geldiği için bakiye iki kez eklenmez.
+  if (basarili && String(merchantOid).startsWith("BKY")) {
+    if (!odeme.muvekkil_id) return { ...temel, durum, ...(await yanEtkisiBasarisiz(merchantOid, "bakiye: müvekkil yok")) };
+    const { error } = await supabaseAdmin.rpc("bakiye_ekle", {
+      p_muvekkil_id: odeme.muvekkil_id,
+      p_tutar: Number(odeme.tutar),
+    });
+    if (error) return { ...temel, durum, ...(await yanEtkisiBasarisiz(merchantOid, error)) };
+    return { ...temel, durum };
+  }
 
   if (basarili && odeme.randevu_talep_id) {
     const iade = () => iyzicoIadeYap({ odemeId: sorgu.odemeId, tutar: Number(odeme.tutar) });
