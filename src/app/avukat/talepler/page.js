@@ -64,6 +64,18 @@ export default function AvukatTalepler() {
       return;
     }
 
+    // Müvekkile "avukat üstlendi" bildirimi (hata olsa da akış devam eder).
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) =>
+        fetch("/api/talep/ustlendi-bildir", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },
+          body: JSON.stringify({ randevuTalepId: talepId }),
+        })
+      )
+      .catch(() => {});
+
     setAcikTalepler((oncekiler) => oncekiler.filter((t) => t.id !== talepId));
     setTalepler((oncekiler) => [data[0], ...oncekiler]);
     setUstlenYukleniyor(null);
