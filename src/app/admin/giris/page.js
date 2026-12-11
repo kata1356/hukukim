@@ -95,6 +95,10 @@ export default function AdminGiris() {
           <Button type="submit" yukleniyor={yukleniyor}>
             Giriş Yap
           </Button>
+
+          <a href="/sifremi-unuttum" className="text-center text-sm text-white/50 hover:text-white">
+            Şifremi unuttum
+          </a>
         </form>
       </div>
     </div>
