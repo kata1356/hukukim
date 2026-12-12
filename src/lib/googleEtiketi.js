@@ -6,10 +6,10 @@ export const GOOGLE_KAYIT_DONUSUM_ETIKETI = "DjJ3CKqL98odELH9gLRF";
 
 // Google Ads'te "Görüşme talebi" dönüşümü oluşturulunca etiketi (AW-.../ETIKET kısmındaki ETIKET) buraya yaz.
 // Boşken yalnızca "generate_lead" olayı gönderilir.
-export const GOOGLE_TALEP_DONUSUM_ETIKETI = "";
+export const GOOGLE_TALEP_DONUSUM_ETIKETI = "IxiXCNKCgssdELH9gLRF";
 
 // Google Ads'te "Ödeme tamamlandı" dönüşümü oluşturulunca etiketi buraya yaz. Boşken yalnızca "purchase" olayı gönderilir.
-export const GOOGLE_ODEME_DONUSUM_ETIKETI = "";
+export const GOOGLE_ODEME_DONUSUM_ETIKETI = "sRCNCNWCgssdELH9gLRF";
 
 // Google etiketi yüklüyse olay gönderir. Çerez onayı yoksa hiçbir şey yapmaz. Kişisel veri GÖNDERİLMEZ.
 export function googleOlay(ad) {
