@@ -1,52 +1,53 @@
+// Ana sayfadaki SSS bölümü: veritabanındaki "sss" tablosu boşsa bu liste gösterilir.
+// İsteğe bağlı "link" ve "linkMetin" alanları cevabın altına bağlantı ekler.
 export const SSS_LISTESI = [
   {
-    soru: "Hukukim nasıl çalışır?",
+    soru: "Hukukim bir hukuk bürosu mu?",
     cevap:
-      "Müvekkil olarak kaydolursun, ihtiyacın olan hukuk alanını seçip bir avukat arayabilir ya da genel bir talep açabilirsin. Uygun avukatlar talebini görür, ilk yanıt veren avukat talebi üstlenir ve seninle iletişime geçer.",
+      "Hayır. Hukukim, kullanıcılarla bağımsız avukatları buluşturan bir teknoloji platformudur. Hukuki hizmeti doğrudan avukat sunar.",
   },
   {
     soru: "Avukatlar nasıl doğrulanıyor?",
     cevap:
-      "Her avukat kayıt olurken baro sicil numarasını girer. Ekibimiz bu numarayı kontrol ettikten sonra profil 'Baro Sicili Doğrulanmış' rozeti kazanır. Doğrulanmamış profiller bu rozeti taşımaz.",
+      "Platformda listelenmeden önce her avukatın baro sicil kaydı ve kimlik bilgileri kontrol edilir.",
   },
   {
-    soru: "Görüşme ücretini nasıl öğrenebilirim?",
+    soru: "Görüşme ücreti ne kadar?",
     cevap:
-      "Sitedeki ücret tarifesi bölümü genel bilgilendirme amaçlıdır. Kesin görüşme ücreti, avukatınla doğrudan görüşerek netleşir.",
+      "Görüşme süresi ve ücreti, görüşme başlamadan önce size açıkça gösterilir. İlk 5 dakika ücretsizdir; sonrası için paket ya da ek süre seçersiniz.",
   },
   {
-    soru: "Görüşmeler güvenli mi?",
+    soru: "Görüşmeler kaydediliyor mu?",
     cevap:
-      "Hesap bilgilerin ve randevu taleplerin KVKK kapsamında korunur, yalnızca ilgili avukat ve müvekkil talebin detaylarını görebilir. Görüntülü görüşmeler platform üzerinden, tarayıcında başlar; ayrıca bir uygulama kurman gerekmez.",
+      "Hayır. Hukukim görüşmelerin ses veya görüntü kaydını tutmaz. Taraflar da karşı tarafın açık izni olmadan kayıt alamaz.",
   },
   {
-    soru: "Hangi hukuk alanlarında hizmet alabilirim?",
+    soru: "Görüşme nasıl yapılıyor?",
     cevap:
-      "Ceza, aile, iş, sigorta ve tazminat, gayrimenkul ve kira, ticaret, icra ve borçlar, bilişim, vergi, vatandaşlık ve göçmenlik dahil pek çok alanda kayıtlı avukat bulabilirsin.",
+      "Görüşme tarayıcınız üzerinden görüntülü olarak yapılır, uygulama indirmeniz gerekmez.",
   },
   {
     soru: "Avukatla ne kadar sürede eşleşirim?",
     cevap:
-      "Bu, o an talebini görebilecek uygun ve müsait bir avukat olup olmamasına bağlıdır. Kesin bir süre garanti edemeyiz; acil taleplerde avukatlara öncelikli gösterim yapılır.",
+      "Bu, o an talebinizi görebilecek müsait bir avukat olup olmamasına bağlıdır. Kesin bir süre garanti edemeyiz. Talebiniz 15 dakika içinde üstlenilmezse otomatik iptal edilir ve ücretli ise ödemeniz iade edilir.",
   },
   {
-    soru: "Görüşmem iptal olursa ne olur?",
-    cevap:
-      "Avukat bir talebi reddederse durum panelinde 'Reddedildi' olarak görünür ve dilediğin an başka bir avukata talep gönderebilir ya da genel havuza yeni bir talep açabilirsin.",
+    soru: "İptal ve iade nasıl işliyor?",
+    cevap: "Koşullar \"İptal ve İade Koşulları\" sayfasında yer alır.",
+    link: "/iptal-iade-kosullari",
+    linkMetin: "İptal ve İade Koşulları",
   },
   {
-    soru: "Ödeme ve iade süreci nasıl işler?",
-    cevap:
-      "İlk görüşmen (5 dakika) ücretsizdir. Ücretli görüşmelerde süre ve tutar, görüşme başlamadan önce sana gösterilir. Talebin bir avukat tarafından üstlenilmezse ya da görüşmeden önce iptal edersen ödemen iade edilir.",
-  },
-  {
-    soru: "Hukukim bir hukuk bürosu mudur?",
-    cevap:
-      "Hukukim, online hukuki görüşme hizmeti sunan bir platformdur. Hukukim bir hukuk bürosu değildir, hukuki hizmet vermez; hukuki hizmeti platformda yer alan bağımsız avukatlar sunar.",
+    soru: "Kişisel verilerim güvende mi?",
+    cevap: "Verileriniz KVKK kapsamında işlenir. Ayrıntılar KVKK Aydınlatma Metni'nde yer alır.",
+    link: "/kvkk-aydinlatma-metni",
+    linkMetin: "KVKK Aydınlatma Metni",
   },
   {
     soru: "Avukat olarak nasıl başvurabilirim?",
     cevap:
-      "Ana sayfadaki 'Avukat mısınız?' linkinden kayıt olabilirsin. Kayıt sırasında baro sicil numaranı girmen istenir, ekibimiz bunu doğruladıktan sonra profilin doğrulanmış rozeti kazanır.",
+      "Avukat kayıt sayfasından başvurabilirsiniz. Baro sicil numaranız ve kimlik bilgileriniz kontrol edildikten sonra profiliniz doğrulanır.",
+    link: "/avukat/kayit",
+    linkMetin: "Avukat olarak kaydol",
   },
 ];

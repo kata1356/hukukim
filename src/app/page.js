@@ -23,6 +23,7 @@ import {
 import { HUKUK_ALANLARI_KATEGORILERI } from "@/lib/hukukAlanlariKategorileri";
 import { supabase } from "@/lib/supabaseClient";
 import SssAkordeon from "@/components/SssAkordeon";
+import { SSS_LISTESI } from "@/lib/sss";
 import OneCikanAvukatlar from "@/components/OneCikanAvukatlar";
 import Logo from "@/components/Logo";
 import {
@@ -758,7 +759,7 @@ export default async function AnaSayfa() {
             </p>
 
             <div className="mt-10">
-              <SssAkordeon liste={sssListesi ?? []} />
+              <SssAkordeon liste={sssListesi?.length ? sssListesi : SSS_LISTESI} />
             </div>
           </div>
         </section>

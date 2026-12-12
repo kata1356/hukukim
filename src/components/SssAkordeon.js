@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { IconAsagiOk } from "./icons";
 
 export default function SssAkordeon({ liste }) {
@@ -19,7 +20,16 @@ export default function SssAkordeon({ liste }) {
               <span className="text-sm font-semibold text-white">{ogeler.soru}</span>
               <IconAsagiOk className={`h-4 w-4 shrink-0 text-white/50 transition-transform ${acik ? "rotate-180" : ""}`} />
             </button>
-            {acik && <p className="px-5 pb-4 text-sm leading-relaxed text-white/60">{ogeler.cevap}</p>}
+            {acik && (
+              <div className="px-5 pb-4 text-sm leading-relaxed text-white/60">
+                <p>{ogeler.cevap}</p>
+                {ogeler.link && (
+                  <Link href={ogeler.link} className="mt-2 inline-block font-semibold text-turkuaz hover:underline">
+                    {ogeler.linkMetin ?? "Ayrıntılar"} →
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         );
       })}
