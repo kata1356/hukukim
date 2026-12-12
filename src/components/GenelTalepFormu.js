@@ -15,6 +15,7 @@ import Modal from "./Modal";
 import AIKonuAsistani from "./AIKonuAsistani";
 import TelefonDogrulama from "./TelefonDogrulama";
 import { SMS_DOGRULAMA } from "@/lib/smsAyar";
+import { googleTalepDonusumu } from "@/lib/googleEtiketi";
 
 export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat, onBasarili, baslangicAlan = "" }) {
   const [form, setForm] = useState({
@@ -69,6 +70,7 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
     }
 
     setYukleniyor(false);
+    googleTalepDonusumu();
 
     if (sonuc.ucretsiz) {
       onBasarili(sonuc.talepId);

@@ -72,6 +72,13 @@ export default function GizlilikPolitikasi() {
         Platform, oturumunu açık tutmak için teknik olarak zorunlu çerezler
         kullanır. Detaylar için <Link href="/cerez-politikasi">Çerez Politikamıza</Link> bakabilirsin.
       </p>
+      <p>
+        Yalnızca çerez çubuğunda &quot;Kabul et&quot; dersen, reklamlarımızın
+        etkisini ölçmek için Google Ads etiketi (Google) ve Meta Pixel (Meta)
+        yüklenir. Bu araçlara ad, telefon, e-posta veya talep içeriğin
+        gönderilmez; yalnızca sayfa görüntüleme ve kayıt/talep oluşturuldu
+        gibi olay bilgileri iletilir. Reddedersen bu araçlar yüklenmez.
+      </p>
 
       <h2>5. Haklarınız</h2>
       <p>

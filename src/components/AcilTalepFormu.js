@@ -13,6 +13,7 @@ import Modal from "./Modal";
 import { IconYildirim } from "./icons";
 import TelefonDogrulama from "./TelefonDogrulama";
 import { SMS_DOGRULAMA } from "@/lib/smsAyar";
+import { googleTalepDonusumu } from "@/lib/googleEtiketi";
 
 export default function AcilTalepFormu({ muvekkilProfil, ilkGorusmeMi, onBasarili }) {
   const [form, setForm] = useState({
@@ -66,6 +67,7 @@ export default function AcilTalepFormu({ muvekkilProfil, ilkGorusmeMi, onBasaril
     }
 
     setYukleniyor(false);
+    googleTalepDonusumu();
 
     if (sonuc.ucretsiz) {
       onBasarili(sonuc.talepId);

@@ -11,7 +11,7 @@ function izlenebilirMi(yol) {
   if (!yol) return false;
   const engelli = ["/admin", "/muvekkil", "/odeme", "/kayit-dogrulama", "/sifre-sifirla", "/sifremi-unuttum", "/api"];
   if (engelli.some((on) => yol === on || yol.startsWith(on + "/"))) return false;
-  if (yol === "/avukat" || (yol.startsWith("/avukat/") && yol !== "/avukat/kayit")) return false;
+  if (yol === "/avukat" || yol.startsWith("/avukat/")) return false;
   return true;
 }
 
@@ -19,10 +19,13 @@ const KURULUM = `
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 window.gtag = gtag;
+gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
 gtag('js', new Date());
 gtag('config', '${GOOGLE_ADS_ID}', { send_page_view: false, allow_enhanced_conversions: false });
 `;
 
+// Consent Mode v2: varsayılan her şey denied; script yalnızca "Kabul et" sonrası yüklenir ve o anda granted'a güncellenir.
 // Google etiketi yalnızca kullanıcı çerez çubuğunda "Kabul et" derse yüklenir.
 export default function GoogleEtiketi() {
   const yol = usePathname();
@@ -42,6 +45,13 @@ export default function GoogleEtiketi() {
     gonder();
     return () => clearTimeout(zamanlayici);
   }, [izin, yol]);
+
+  // Onay sonradan geri çekilirse Google'a bildir.
+  useEffect(() => {
+    if (!izin && typeof window !== "undefined" && typeof window.gtag === "function") {
+      window.gtag("consent", "update", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" });
+    }
+  }, [izin]);
 
   if (!izin) return null;
 
