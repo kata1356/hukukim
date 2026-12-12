@@ -11,19 +11,14 @@ const DESTEK_EPOSTA = "hukukimcom@gmail.com";
 
 const SORULAR = [
   {
-    soru: "İlk 5 dakika gerçekten ücretsiz mi?",
-    cevap:
-      "Evet. Yeni üyeler için ilk 5 dakikalık görüşme, ödeme yapmadan ve ücretsiz sunulur. Telefon numarası başına bir kez kullanılabilir. Süre dolduğunda isteğe bağlı olarak ek süre satın alabilirsin.",
-  },
-  {
     soru: "Görüşme ücretleri nedir?",
     cevap:
-      "Tek seferlik görüşme ücretleri: 5 dakika 149 TL (normal 200 TL), 15 dakika 399 TL (normal 499 TL), 20 dakika 499 TL (normal 600 TL). Dilersen 5 ile 60 dakika arasında kendi süreni seçebilirsin, dakikası 40 TL. Fiyat talebi göndermeden önce ekranda görünür.",
+      "Görüşme ücreti seçtiğin süreye göre belirlenir. Fiyat talebi göndermeden önce ekranda görünür.",
   },
   {
     soru: "Görüşme süresi dolunca ne olur?",
     cevap:
-      "Süre bitmeden son 30 saniyede sade bir uyarı çıkar ve +5 dakika (149 TL) ek süre alabilirsin. Ek süre almazsan görüşme süre sonunda otomatik sona erer. Süre sunucuda takip edildiği için sayfayı yenilemek süreyi sıfırlamaz.",
+      "Süre bitmeden son 30 saniyede sade bir uyarı çıkar ve ek süre alabilirsin. Ek süre almazsan görüşme süre sonunda otomatik sona erer. Süre sunucuda takip edildiği için sayfayı yenilemek süreyi sıfırlamaz.",
   },
   {
     soru: "Avukat bulunamazsa veya vazgeçersem ücret iade edilir mi?",
@@ -48,7 +43,7 @@ const SORULAR = [
   {
     soru: "Neden telefon numarası doğrulanıyor?",
     cevap:
-      "Hesabını güvende tutmak ve ücretsiz denemenin kötüye kullanılmasını önlemek için telefon numaran SMS koduyla doğrulanır. Bir numara yalnızca bir hesapta kullanılabilir.",
+      "Hesabını güvende tutmak ve kötüye kullanımı önlemek için telefon numaran SMS koduyla doğrulanır. Bir numara yalnızca bir hesapta kullanılabilir.",
   },
   {
     soru: "Teknik bir sorun yaşadım, ne yapmalıyım?",

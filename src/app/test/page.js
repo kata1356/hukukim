@@ -18,7 +18,7 @@ export default function TestSayfasi() {
       <h2>Nasıl katılırsın?</h2>
       <ul>
         <li>Aşağıdan telefon türünü seç ve bilgilerini bırak.</li>
-        <li>Uygulamayı indir, müvekkil olarak kayıt ol ve bir talep aç (ilk 5 dakika ücretsiz).</li>
+        <li>Uygulamayı indir, müvekkil olarak kayıt ol ve bir talep aç.</li>
         <li>
           Takıldığın, anlamadığın ya da bozuk çalışan bir şey olursa uygulamada Hesap, Destek taleplerim, Yeni talep
           bölümünden &quot;Teknik sorun&quot; seçip ne olduğunu yaz.

@@ -58,12 +58,6 @@ const BILGI = [
       "Şu an mobil uygulamamız bulunmuyor. hukukim.com adresini telefonunuzun tarayıcısından açarak tüm özellikleri kullanabilirsiniz.",
   },
   {
-    konu: "Ücretsiz deneme",
-    anahtarlar: ["ücretsiz", "deneme hakkı", "bedava", "ilk görüşme"],
-    cevap:
-      "İlk görüşmeniz için ücretsiz deneme hakkı tanımlanmıştır; talep formunda ücretsiz deneme seçeneği görünüyorsa kullanabilirsiniz. Deneme hakkı telefon numarası başına bir kez geçerlidir.",
-  },
-  {
     konu: "Hesap silme",
     anahtarlar: ["hesabımı sil", "hesap sil", "üyeliği sil", "üyeliğimi sil", "hesabı kapat"],
     cevap:

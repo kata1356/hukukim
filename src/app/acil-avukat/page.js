@@ -7,12 +7,13 @@ import { supabase } from "@/lib/supabaseClient";
 import AuthShell from "@/components/AuthShell";
 import Spinner from "@/components/Spinner";
 import AcilTalepFormu from "@/components/AcilTalepFormu";
+import { DENEME_ACIK } from "@/lib/denemeAyari";
 
 export default function AcilAvukat() {
   const router = useRouter();
   const [durum, setDurum] = useState("yukleniyor");
   const [profil, setProfil] = useState(null);
-  const [ilkGorusmeMi, setIlkGorusmeMi] = useState(true);
+  const [ilkGorusmeMi, setIlkGorusmeMi] = useState(false);
 
   useEffect(() => {
     let iptalEdildi = false;
@@ -41,7 +42,7 @@ export default function AcilAvukat() {
           .select("id", { count: "exact", head: true })
           .eq("muvekkil_id", user.id)
           .or("odeme_durumu.eq.odendi,and(odeme_durumu.eq.muaf,durum.neq.iptal)");
-        if (!iptalEdildi) setIlkGorusmeMi(!count);
+        if (!iptalEdildi) setIlkGorusmeMi(DENEME_ACIK && !count);
         setProfil(muvekkilProfili);
         setDurum("form");
         return;

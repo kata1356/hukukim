@@ -26,12 +26,6 @@ import SssAkordeon from "@/components/SssAkordeon";
 import { SSS_LISTESI } from "@/lib/sss";
 import OneCikanAvukatlar from "@/components/OneCikanAvukatlar";
 import Logo from "@/components/Logo";
-import {
-  GORUSME_PAKETLERI,
-  OZEL_DAKIKA_EN_AZ,
-  OZEL_DAKIKA_EN_FAZLA,
-  OZEL_DAKIKA_UCRETI,
-} from "@/lib/odemeYardimci";
 
 export const revalidate = 60;
 
@@ -49,7 +43,7 @@ const SORUNLAR = [
   {
     baslik: "Ücreti görüşmeden önce bilemezsin",
     aciklama:
-      "Fiyat genelde ilk görüşmede çıkıyor. Hukukim'de baştan belli: ilk 5 dakika ücretsiz deneme, sonrası 149 TL'den başlayan görüşme ücretleri ya da dakikası 40 TL.",
+      "Fiyat genelde ilk görüşmede çıkıyor. Hukukim'de ücret, görüşme başlamadan önce açıkça gösterilir.",
   },
   {
     baslik: "Karşındaki gerçekten avukat mı?",
@@ -135,23 +129,13 @@ export default async function AnaSayfa() {
     sayiGosterilebilir
       ? { deger: `${dogrulanmisSayisi}`, etiket: "Doğrulanmış avukat" }
       : { deger: "Baro", etiket: "Sicil doğrulaması" },
-    { deger: "5 dk", etiket: "Ücretsiz deneme" },
-    { deger: "40 TL", etiket: "Dakika başı" },
+    { deger: "Tarayıcı", etiket: "Uygulamasız görüşme" },
+    { deger: "Önceden", etiket: "Ücret gösterilir" },
     { deger: "KVKK", etiket: "Uyumlu süreç" },
   ];
 
   return (
     <div className="flex min-h-full flex-1 flex-col overflow-x-hidden bg-gece text-white">
-      <a
-        href="#fiyatlandirma"
-        className="block bg-gece-yuzey px-4 py-2 text-center text-xs font-semibold text-turkuaz transition hover:text-turkuaz-parlak sm:text-sm"
-      >
-        <span className="sm:hidden">İlk 5 dk ücretsiz · Görüşme 149 TL&apos;den · Fiyatlar →</span>
-        <span className="hidden sm:inline">
-          Kayıt ücretsiz · İlk 5 dakika ücretsiz deneme · Avukat görüşmesi 149 TL&apos;den başlar · Fiyatları gör →
-        </span>
-      </a>
-
       <SiteHeader />
 
       <main className="flex-1">
@@ -417,7 +401,7 @@ export default async function AnaSayfa() {
               </div>
               <p className="mt-6 flex items-start gap-2 rounded-xl bg-white/5 px-4 py-3 text-xs leading-relaxed text-white/40">
                 <IconOnay className="mt-0.5 h-4 w-4 shrink-0 text-turkuaz" />
-                İlk 5 dakikalık görüşmen ücretsiz. Görüntülü görüşme tarayıcından başlar,
+                Görüntülü görüşme tarayıcından başlar,
                 uygulama kurmana gerek yok.
               </p>
             </div>
@@ -459,7 +443,7 @@ export default async function AnaSayfa() {
               <p className="text-sm font-semibold text-white/70">Toplam süre</p>
               <p className="mt-2 font-heading text-5xl font-extrabold text-turkuaz">3 adım</p>
               <p className="mt-3 text-sm text-white/60">
-                Kaydol, avukatı bul, talebini gönder. Kayıt ücretsiz, ilk 5 dakika ücretsiz deneme.
+                Kaydol, avukatı bul, talebini gönder. Kayıt ücretsizdir.
               </p>
               <Link
                 href="/muvekkil/kayit"
@@ -551,64 +535,12 @@ export default async function AnaSayfa() {
         </section>
 
         <section id="fiyatlandirma" className="scroll-mt-20 border-t border-gece-kenar px-6 py-14 sm:py-20">
-          <div className="mx-auto max-w-4xl text-center">
-            <h2 className="text-2xl font-bold text-white sm:text-3xl">
-              Avukat Görüşme Ücretleri
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-white/60">
-              Hukukim avukat ekibi görüşme hizmetini sunar; ücret süreye göre belirlenir.
-            </p>
-
-            <div className="mx-auto mt-10 flex max-w-sm flex-col items-center gap-1 rounded-2xl border-2 border-turkuaz bg-gece-yuzey p-6 shadow-md">
-              <span className="rounded-full bg-turkuaz/15 px-3 py-1 text-xs font-bold text-turkuaz">
-                Yeni Üyelere Özel
-              </span>
-              <p className="mt-2 text-3xl font-extrabold text-white">İlk 5 Dakika Ücretsiz</p>
-              <p className="text-sm text-white/60">Ödeme yapmadan dene, kart gerekmez</p>
-            </div>
-
-            <div className="mx-auto mt-6 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
-              {GORUSME_PAKETLERI.map(({ dakika, tutar, listeTutar }) => (
-                <div
-                  key={dakika}
-                  className="flex flex-col items-center gap-1 rounded-2xl border border-white/10 bg-gece-yuzey p-6 shadow-sm"
-                >
-                  <span className="rounded-full bg-turkuaz/15 px-3 py-0.5 text-xs font-bold text-turkuaz">Tek seferlik</span>
-                  <p className="mt-1 text-sm font-bold text-white/60">{dakika} dakikalık görüşme</p>
-                  {listeTutar > tutar && (
-                    <p className="text-sm font-semibold text-white/40 line-through">{listeTutar} TL</p>
-                  )}
-                  <p className="text-4xl font-extrabold text-white">
-                    {tutar}
-                    <span className="text-base font-semibold text-white/50"> TL</span>
-                  </p>
-                  <p className="text-xs text-white/50">
-                    Dakikası {(tutar / dakika).toFixed(1).replace(/\.0$/, "").replace(".", ",")} TL
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mx-auto mt-4 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-gece-yuzey p-5 text-left">
-                <p className="font-bold text-white">Kendi süreni seç</p>
-                <p className="mt-1 text-sm text-white/60">
-                  {OZEL_DAKIKA_EN_AZ} ile {OZEL_DAKIKA_EN_FAZLA} dakika arası istediğin süreyi gir,
-                  dakikası {OZEL_DAKIKA_UCRETI} TL.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-gece-yuzey p-5 text-left">
-                <p className="font-bold text-white">Süre yetmezse ek süre</p>
-                <p className="mt-1 text-sm text-white/60">
-                  Görüşme bitmeden +5 dakika 149 TL ile devam edersin. Görüşmeden ayrılmana gerek kalmaz.
-                </p>
-              </div>
-            </div>
-
-            <p className="mx-auto mt-8 flex max-w-xl items-start gap-2 rounded-xl bg-gece-yuzey px-5 py-4 text-left text-xs leading-relaxed text-white/40 shadow-sm">
-              <IconOnay className="mt-0.5 h-4 w-4 shrink-0 text-turkuaz" />
-              İlk 5 dakika deneme amaçlı ücretsizdir (telefon numarası başına
-              bir kez). Ödeme, güvenli ödeme altyapımız (iyzico) üzerinden alınır.
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-2xl font-bold text-white sm:text-3xl">Ücretler</h2>
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/60">
+              Görüşme ücreti, seçtiğin süreye göre belirlenir ve ödeme öncesinde açıkça gösterilir.
+              Ödeme iyzico güvencesiyle alınır. Hukukim hukuki hizmet vermez; hukuki hizmeti
+              platformdaki bağımsız avukatlar sunar.
             </p>
           </div>
         </section>
@@ -802,7 +734,7 @@ export default async function AnaSayfa() {
             </div>
 
             <p className="relative mt-4 text-xs text-white/50">
-              Kayıt ücretsiz · İlk 5 dakika ücretsiz deneme · Hesabını istediğin an silebilirsin
+              Kayıt ücretsiz · Hesabını istediğin an silebilirsin
             </p>
           </div>
         </section>

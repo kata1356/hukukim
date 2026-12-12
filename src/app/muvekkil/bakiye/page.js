@@ -300,11 +300,11 @@ export default function MuvekkilOdemelerim() {
           </div>
 
           <div className="rounded-xl border border-white/10 bg-gece-yuzey p-5">
-            <h2 className="text-sm font-bold text-white">Ücretsiz deneme</h2>
+            <h2 className="text-sm font-bold text-white">Görüşme paketleri</h2>
             <p className="mt-2 text-sm text-white/60">
               {denemeler.length > 0
-                ? "İlk 5 dakikalık ücretsiz denemeni kullandın. Sonraki görüşmeler için paket seçebilirsin."
-                : "İlk 5 dakikalık görüşmen ücretsiz. İlk talebinde paket almana gerek yok."}
+                ? "Daha önce deneme görüşmesi kullandın. Yeni görüşmeler için süre seçerek talep açabilirsin."
+                : "Talep açarken görüşme süresini seçersin; ücret ödeme öncesinde gösterilir."}
             </p>
           </div>
 

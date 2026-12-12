@@ -15,7 +15,7 @@ import Logo from "@/components/Logo";
 const OZELLIKLER = [
   { Icon: IconBaro, metin: "Baro sicil numarasıyla doğrulanan avukat profilleri" },
   { Icon: IconKvkk, metin: "6698 sayılı KVKK kapsamında korunan kişisel veriler" },
-  { Icon: IconTakvim, metin: "Uçtan uca dijital randevu talebi ve onay süreci" },
+  { Icon: IconTakvim, metin: "Dijital randevu talebi ve onay süreci" },
 ];
 
 export default function Giris() {

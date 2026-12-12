@@ -357,7 +357,7 @@ export default function MuvekkilKayit() {
   return (
     <AuthShell
       baslik="Müvekkil Kaydı"
-      altBaslik="Üç alan, bir dakika. İlk 5 dakikalık deneme görüşmen ücretsiz."
+      altBaslik="Üç alan, bir dakika."
     >
       <div className="flex flex-col gap-4">
         <GoogleGirisButonu redirectYolu="/muvekkil/kayit" />

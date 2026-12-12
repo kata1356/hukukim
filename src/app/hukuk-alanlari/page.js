@@ -52,9 +52,8 @@ export default function HukukAlanlari() {
 
       <h2>Hizmet Ücretleri</h2>
       <p>
-        Görüşme ücreti süreye göre belirlenir ve ödeme öncesinde açıkça gösterilir: 5 dakika 149 TL,
-        15 dakika 399 TL, 20 dakika 499 TL ya da 5-60 dakika arası dilediğiniz süre için dakikası
-        40 TL. Yeni üyelere ilk 5 dakika deneme görüşmesi ücretsizdir. Her ödeme tek seferliktir.
+        Görüşme ücreti, seçtiğiniz süreye göre belirlenir ve ödeme öncesinde açıkça gösterilir.
+        Her ödeme tek seferliktir. Ödeme iyzico güvencesiyle alınır.
       </p>
 
       <h2>Avukatlar İçin</h2>

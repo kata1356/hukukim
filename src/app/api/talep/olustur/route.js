@@ -5,6 +5,7 @@ import { IYZICO_DONUS_ADRESI } from "@/lib/site";
 import { paketHesapla, DENEME_DAKIKA } from "@/lib/odemeYardimci";
 import { ilkGorusmeMi, telefonKullanimda, denemeHakkiniAl, denemeHakkiniGeriVer } from "@/lib/talepYardimci";
 import { SMS_DOGRULAMA } from "@/lib/smsAyar";
+import { DENEME_ACIK } from "@/lib/denemeAyari";
 import { genelTalepBildir } from "@/lib/talepBildirimi";
 
 const BUGUN = () => new Date().toISOString().split("T")[0];
@@ -41,6 +42,9 @@ export async function POST(request) {
     await request.json();
 
   const denemeMi = paketDakika === "deneme";
+  if (denemeMi && !DENEME_ACIK) {
+    return NextResponse.json({ hata: "Lütfen bir görüşme süresi seç." }, { status: 400 });
+  }
   const paket = denemeMi ? { dakika: DENEME_DAKIKA, tutar: 0 } : paketHesapla(paketDakika);
   if (!paket || !hedefSehir || !hedefUzmanlikAlani || !konu || !gorusmeSekli) {
     return NextResponse.json({ hata: "Eksik veya geçersiz bilgi." }, { status: 400 });

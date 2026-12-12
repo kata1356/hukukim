@@ -23,6 +23,8 @@ import DegerlendirmeFormu from "@/components/DegerlendirmeFormu";
 import VideoGorusmeButonu from "@/components/VideoGorusmeButonu";
 import KabulSayaci from "@/components/KabulSayaci";
 import { tarihFormatla } from "@/lib/gorusmeSekli";
+import { DENEME_ACIK } from "@/lib/denemeAyari";
+import { googleOdemeDonusumu } from "@/lib/googleEtiketi";
 import {
   IconOnay,
   IconYayin,
@@ -224,6 +226,14 @@ export default function MuvekkilPanel() {
   }, []);
 
   useEffect(() => {
+    const odemeParam = new URLSearchParams(window.location.search);
+    if (odemeParam.get("odeme") === "basarili") {
+      const anahtar = `google-odeme-${odemeParam.get("talep") ?? "x"}`;
+      if (!sessionStorage.getItem(anahtar)) {
+        sessionStorage.setItem(anahtar, "1");
+        googleOdemeDonusumu();
+      }
+    }
     if (
       window.location.search.includes("video=") ||
       window.location.search.includes("odeme=") ||
@@ -293,7 +303,7 @@ export default function MuvekkilPanel() {
   const bekleyenSayisi = gonderilenTalepler.filter((t) => t.durum === "bekliyor").length;
   const onaylananSayisi = gonderilenTalepler.filter((t) => t.durum === "kabul").length;
   const odemeTamamMi = (t) => t.odeme_durumu === "odendi" || t.odeme_durumu === "muaf";
-  const ilkGorusmeMi = !gonderilenTalepler.some(
+  const ilkGorusmeMi = DENEME_ACIK && !gonderilenTalepler.some(
     (t) => t.odeme_durumu === "odendi" || (t.odeme_durumu === "muaf" && t.durum !== "iptal")
   );
   const aktifGorusme = gonderilenTalepler.find((t) => t.durum === "kabul" && t.gorusme_sekli === "goruntulu");

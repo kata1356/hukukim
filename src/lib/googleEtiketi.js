@@ -8,6 +8,9 @@ export const GOOGLE_KAYIT_DONUSUM_ETIKETI = "DjJ3CKqL98odELH9gLRF";
 // Boşken yalnızca "generate_lead" olayı gönderilir.
 export const GOOGLE_TALEP_DONUSUM_ETIKETI = "";
 
+// Google Ads'te "Ödeme tamamlandı" dönüşümü oluşturulunca etiketi buraya yaz. Boşken yalnızca "purchase" olayı gönderilir.
+export const GOOGLE_ODEME_DONUSUM_ETIKETI = "";
+
 // Google etiketi yüklüyse olay gönderir. Çerez onayı yoksa hiçbir şey yapmaz. Kişisel veri GÖNDERİLMEZ.
 export function googleOlay(ad) {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;
@@ -30,4 +33,22 @@ export function googleTalepDonusumu() {
   if (GOOGLE_TALEP_DONUSUM_ETIKETI) {
     window.gtag("event", "conversion", { send_to: `${GOOGLE_ADS_ID}/${GOOGLE_TALEP_DONUSUM_ETIKETI}` });
   }
+}
+
+// Ödeme başarıyla tamamlanıp müvekkil panele döndüğünde çağrılır. Yalnızca olay adı ve send_to gönderilir;
+// tutar, talep numarası ve kişisel veri GÖNDERİLMEZ. Etiket henüz yüklenmediyse kısa süre bekler; onay yoksa hiçbir şey olmaz.
+export function googleOdemeDonusumu() {
+  if (typeof window === "undefined") return;
+  let deneme = 0;
+  function gonder() {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "purchase");
+      if (GOOGLE_ODEME_DONUSUM_ETIKETI) {
+        window.gtag("event", "conversion", { send_to: `${GOOGLE_ADS_ID}/${GOOGLE_ODEME_DONUSUM_ETIKETI}` });
+      }
+    } else if (deneme++ < 20) {
+      setTimeout(gonder, 250);
+    }
+  }
+  gonder();
 }

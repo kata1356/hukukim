@@ -65,8 +65,8 @@ export default async function RehberSayfasi({ params }) {
       <div className="mt-10 rounded-2xl border border-turkuaz/30 bg-turkuaz/5 p-5">
         <p className="!mt-0 text-base font-bold text-white">Durumunu bir avukata anlatmak ister misin?</p>
         <p className="!mt-2 text-sm text-white/70">
-          Baro kayıtlı bağımsız avukatlarla tarayıcından görüntülü görüşebilirsin. İlk 5 dakika ücretsiz, ücret ve süre
-          görüşmeden önce gösterilir.
+          Baro kayıtlı bağımsız avukatlarla tarayıcından görüntülü görüşebilirsin. Ücret ve süre görüşmeden önce
+          gösterilir.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link
