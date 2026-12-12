@@ -69,12 +69,29 @@ export default async function RehberSayfasi({ params }) {
           gösterilir.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link
-            href="/muvekkil/kayit"
-            className="rounded-full bg-turkuaz px-5 py-2.5 text-sm font-bold text-gece transition hover:bg-turkuaz-parlak"
-          >
-            Ücretsiz kaydol ve avukata sor
-          </Link>
+          {rehber.alanSlug ? (
+            <Link
+              href={`/hukuk-alanlari/${rehber.alanSlug}`}
+              className="rounded-full bg-turkuaz px-5 py-2.5 text-sm font-bold text-gece transition hover:bg-turkuaz-parlak"
+            >
+              Durumunu bir avukata anlat
+            </Link>
+          ) : (
+            <Link
+              href="/muvekkil/kayit"
+              className="rounded-full bg-turkuaz px-5 py-2.5 text-sm font-bold text-gece transition hover:bg-turkuaz-parlak"
+            >
+              Ücretsiz kaydol ve avukata sor
+            </Link>
+          )}
+          {rehber.arac && (
+            <Link
+              href={rehber.arac.href}
+              className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/5"
+            >
+              {rehber.arac.ad}
+            </Link>
+          )}
           <Link
             href="/acil-avukat"
             className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/5"

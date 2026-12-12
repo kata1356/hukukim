@@ -1,9 +1,11 @@
 // Herkese açık rehber yazıları (SEO). Genel bilgilendirme amaçlıdır, hukuki görüş değildir.
 // Her yazıda kanun maddeleri ve süreler yalnızca temel çerçeveyi verir; parasal sınırlar ve tavanlar her yıl değiştiği için rakam verilmez.
 
+import { YENI_REHBERLER } from "./rehberlerYeni";
+
 export const REHBER_TARIHI = "12 Aralık 2026";
 
-export const REHBERLER = [
+const ESKI_REHBERLER = [
   {
     slug: "kiraci-tahliye-haklari",
     baslik: "Ev Sahibi Beni Çıkarmak İstiyor: Kiracının Hakları",
@@ -188,6 +190,8 @@ export const REHBERLER = [
     ],
   },
 ];
+
+export const REHBERLER = [...ESKI_REHBERLER, ...YENI_REHBERLER];
 
 export function rehberBul(slug) {
   return REHBERLER.find((r) => r.slug === slug) ?? null;
