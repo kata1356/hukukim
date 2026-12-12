@@ -49,17 +49,19 @@ export default function AvukatTalepler() {
       .from("randevu_talepleri")
       .update({ avukat_id: user.id, durum: "kabul" })
       .eq("id", talepId)
+      .eq("durum", "bekliyor")
       .is("avukat_id", null)
       .select();
 
     if (error) {
-      setHata("Talep üstlenilirken bir hata oluştu, lütfen tekrar dene.");
+      console.error("Talep üstlenme hatası:", error.message);
+      setHata("Talep üstlenilirken bir hata oluştu, lütfen sayfayı yenileyip tekrar dene.");
       setUstlenYukleniyor(null);
       return;
     }
 
     if (!data || data.length === 0) {
-      setHata("Bu talep senden önce başka bir avukat tarafından üstlenildi.");
+      setHata("Bu talep artık açık değil: başka bir avukat üstlendi ya da süresi doldu.");
       setAcikTalepler((oncekiler) => oncekiler.filter((t) => t.id !== talepId));
       setUstlenYukleniyor(null);
       return;

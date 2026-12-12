@@ -33,16 +33,8 @@ export async function POST(request) {
     .eq("id", talep.muvekkil_id)
     .maybeSingle();
 
-  const mesaj = "Avukat talebinizi üstlendi, görüşmeye başlayabilirsiniz.";
+  // Uygulama içi bildirim veritabanı tetikleyicisi (randevu_bildirim_olustur) tarafından zaten eklenir; burada yalnızca e-posta gider.
   const link = "/muvekkil/panel";
-
-  const { error: bildirimHatasi } = await supabaseAdmin.from("bildirimler").insert({
-    kullanici_id: talep.muvekkil_id,
-    baslik: "Avukat talebinizi üstlendi",
-    mesaj,
-    link,
-  });
-  if (bildirimHatasi) console.error("Üstlenme bildirimi eklenemedi:", bildirimHatasi.message);
 
   if (muvekkil?.email) {
     const ad = String(muvekkil.ad_soyad ?? "").replace(/[<>&"']/g, " ").trim().slice(0, 60);
