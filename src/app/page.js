@@ -48,7 +48,7 @@ const SORUNLAR = [
   {
     baslik: "Ücreti görüşmeden önce bilemezsin",
     aciklama:
-      "Fiyat genelde ilk görüşmede çıkıyor. Hukukim'de baştan belli: ilk 5 dakika ücretsiz deneme, sonrası 149 TL&apos;den başlayan görüşme ücretleri ya da dakikası 40 TL.",
+      "Fiyat genelde ilk görüşmede çıkıyor. Hukukim'de baştan belli: ilk 5 dakika ücretsiz deneme, sonrası 149 TL'den başlayan görüşme ücretleri ya da dakikası 40 TL.",
   },
   {
     baslik: "Karşındaki gerçekten avukat mı?",
@@ -65,7 +65,7 @@ const ADIMLAR = [
   },
   {
     baslik: "Uygun Avukatı Bul",
-    aciklama: "Şehre ve uzmanlık alanına göre arama yaparak sana uygun avukatı bul.",
+    aciklama: "Şehre ve çalışma alanına göre arama yaparak sana uygun avukatı bul.",
     Icon: IconArama,
   },
   {
@@ -246,15 +246,15 @@ export default async function AnaSayfa() {
 
                 <div className="flex h-full flex-col items-center justify-between px-4 pb-8 pt-12">
                   <span className="rounded-full bg-white/5 px-3 py-1 text-[11px] font-semibold text-white/50 ring-1 ring-white/10">
-                    Görüşme başlıyor · 00:14
+                    Görüntülü görüşme
                   </span>
 
                   <div className="flex flex-col items-center gap-3">
                     <span className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-turkuaz to-turkuaz-koyu text-gece shadow-lg shadow-turkuaz/30">
                       <IconKullanici className="h-11 w-11" />
                     </span>
-                    <p className="text-sm font-bold text-white">Av. Aylin Sarı</p>
-                    <p className="text-xs text-white/50">Aile Hukuku · İstanbul</p>
+                    <p className="text-sm font-bold text-white">Baro kayıtlı avukatınla</p>
+                    <p className="text-xs text-white/50">tarayıcından görüntülü görüş</p>
                   </div>
 
                   <div className="flex items-center gap-4">
@@ -331,8 +331,7 @@ export default async function AnaSayfa() {
                 Akıllı Eşleşme
               </h2>
               <p className="mt-3 max-w-md text-sm text-white/60">
-                Sorununu birkaç cümleyle anlat, sana en uygun uzmanlık alanına
-                sahip doğrulanmış avukatları önceliklendirerek önerelim.
+                Sorununuzu kısaca anlatın, sistem ilgili hukuk alanını belirlesin ve o alanda çalışan avukatları size göstersin.
               </p>
               <a
                 href="#basla"
@@ -350,7 +349,7 @@ export default async function AnaSayfa() {
               </div>
 
               <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-white/40">
-                Önerilen Eşleşme · Örnek gösterim
+                Örnek gösterim
               </p>
 
               <div className="mt-3 flex items-center gap-4 rounded-2xl bg-gece p-4 ring-1 ring-turkuaz/30">
@@ -358,12 +357,9 @@ export default async function AnaSayfa() {
                   <IconKullanici className="h-6 w-6" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-white">Av. Deniz Kara</p>
-                  <p className="text-xs text-white/50">Gayrimenkul ve Kira Hukuku</p>
+                  <p className="truncate text-sm font-bold text-white">Gayrimenkul ve Kira Hukuku</p>
+                  <p className="text-xs text-white/50">Bu alanda çalışan avukatlar listelenir</p>
                 </div>
-                <span className="shrink-0 rounded-full bg-turkuaz/15 px-3 py-1 text-xs font-bold text-turkuaz">
-                  %96 Uyum
-                </span>
               </div>
             </div>
           </div>
@@ -392,10 +388,10 @@ export default async function AnaSayfa() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs text-white/40">
-                  <span>Görüşme süresi 04:32</span>
+                  <span>Görüntülü görüşme</span>
                   <span className="flex items-center gap-1 text-turkuaz">
                     <IconKvkk className="h-3.5 w-3.5" />
-                    Uçtan uca güvenli
+                    Şifreli bağlantı üzerinden güvenli
                   </span>
                 </div>
               </div>
@@ -511,7 +507,7 @@ export default async function AnaSayfa() {
                 </span>
                 <span className="relative text-xl font-bold text-white">Müvekkilim</span>
                 <span className="relative text-sm text-white/60">
-                  Uzman avukatları bul, kolayca randevu talebi gönder.
+                  Avukatları bul, kolayca randevu talebi gönder.
                 </span>
                 <span className="relative mt-2 flex items-center gap-1.5 rounded-full bg-white/10 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/10 transition group-hover:bg-turkuaz group-hover:text-gece">
                   Müvekkil Olarak Devam Et
@@ -532,9 +528,9 @@ export default async function AnaSayfa() {
             <div className="mt-10 grid grid-cols-1 gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
               {[
                 ["1. Doğrulanmış avukat ekibi", "Ekibimizdeki avukatların baro sicili ve kimliği Hukukim tarafından doğrulanır."],
-                ["2. Hukuk alanını seç", "Hukuk alanını ve alt kategoriyi seçer, konunu yazarsın; alanında uzman avukatımız talebini üstlenir."],
+                ["2. Hukuk alanını seç", "Hukuk alanını ve alt kategoriyi seçer, konunu yazarsın; o alanda çalışan bir avukat talebini üstlenir."],
                 ["3. Güvenli ödeme", "Ödeme, Hukukim'e iyzico altyapısıyla alınır. Ücret görüşme öncesinde net olarak gösterilir."],
-                ["4. Görüşme", "Avukatımızla görüntülü ya da yazılı görüşürsün. Sorun yaşarsan görüşme kaydından şikayet edebilirsin."],
+                ["4. Görüşme", "Platformdaki bağımsız avukatla görüntülü ya da yazılı görüşürsün. Görüşmelerle ilgili şikâyetlerini destek ekibimize iletebilirsin. Hukukim görüşmelerin ses veya görüntü kaydını tutmaz."],
               ].map(([baslik, metin]) => (
                 <div key={baslik} className="rounded-2xl border border-white/10 bg-gece-yuzey p-5">
                   <p className="font-bold text-white">{baslik}</p>

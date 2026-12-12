@@ -59,7 +59,7 @@ export const SOZLESME_BOLUMLERI = [
   {
     baslik: "Talep, Görüşme ve Süre Kuralları",
     maddeler: [
-      "Platform, Müvekkil'in uygun şehir ve uzmanlık alanındaki doğrulanmış avukatlara Talep'i iletir. Talep, ilk üstlenen Avukat'a atanır; Platform, Talep'in belirli bir Avukat'a gideceğini veya belirli sayıda Talep ileteceğini garanti etmez.",
+      "Platform, Müvekkil'in uygun şehir ve çalışma alanındaki doğrulanmış avukatlara Talep'i iletir. Talep, ilk üstlenen Avukat'a atanır; Platform, Talep'in belirli bir Avukat'a gideceğini veya belirli sayıda Talep ileteceğini garanti etmez.",
       "Avukat, bir Talep'i kabul ettiğinde Görüşme'ye zamanında katılmayı taahhüt eder. Kabul edilip yapılmayan, geç kalınan veya Avukat'ın kusuruyla gerçekleşemeyen Görüşme'de Müvekkil'e ödediği tutar iade edilir, Avukat'ın Hakediş hakkı doğmaz. Tekrarlayan gelmeme hesabın askıya alınması veya Sözleşme'nin feshi sebebidir.",
       "Görüşme süresi, Platform'un sunucu kayıtlarına göre ölçülür. Süre, iki tarafın Görüşme odasına katılmasıyla başlar ve Paket süresi (varsa satın alınan Ek Süre dahil) dolduğunda Görüşme otomatik olarak sona erer. Avukat, Platform kayıtlarının bu konuda esas olduğunu kabul eder.",
       "Görüşme sırasında Platform ekranında kalınması esastır. Görüşme sırasında başka bir uygulamaya geçilmesi veya sayfadan ayrılınması hâlinde süre işlemeye devam eder.",

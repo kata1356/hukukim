@@ -100,7 +100,7 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
     <>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <p className="text-sm text-white/60">
-          Talebin, seçtiğin şehir ve uzmanlık alanına uygun tüm avukatlara
+          Talebin, seçtiğin şehir ve çalışma alanına uygun tüm avukatlara
           gösterilir. İlk kabul eden avukatla görüşmen hemen başlar.
         </p>
 
@@ -157,7 +157,7 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
           </TextField>
 
           <TextField
-            label="Uzmanlık Alanı"
+            label="Çalışma Alanı"
             id="genelUzmanlik"
             as="select"
             required

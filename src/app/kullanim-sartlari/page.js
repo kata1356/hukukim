@@ -12,8 +12,8 @@ export default function KullanimSartlari() {
       <h2>1. Platformun Niteliği</h2>
       <p>
         Hukukim, hukuki desteğe ihtiyaç duyan kullanıcılara online görüşme
-        hizmeti sunan bir platformdur. Görüşmeler, Hukukim ekibinde yer alan
-        baro kayıtlı avukatlar tarafından verilir.
+        hizmeti sunan bir platformdur. Hukukim bir hukuk bürosu değildir, hukuki
+        hizmet vermez; hukuki hizmeti platformda yer alan bağımsız avukatlar sunar.
       </p>
 
       <h2>2. Hesap Sorumluluğu</h2>

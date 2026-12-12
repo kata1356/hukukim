@@ -6,7 +6,6 @@ import { supabase } from "@/lib/supabaseClient";
 import Avatar from "@/components/Avatar";
 import DogrulamaRozeti from "@/components/DogrulamaRozeti";
 import Spinner from "@/components/Spinner";
-import YildizGosterge from "@/components/YildizGosterge";
 import Logo from "@/components/Logo";
 import { SEHIRLER } from "@/lib/sehirler";
 import { UZMANLIK_ALANLARI } from "@/lib/uzmanlikAlanlari";
@@ -15,7 +14,6 @@ import { IconArama, IconKonum, IconOk } from "@/components/icons";
 export default function Avukatlar() {
   const [yukleniyor, setYukleniyor] = useState(true);
   const [avukatlar, setAvukatlar] = useState([]);
-  const [puanlar, setPuanlar] = useState({});
   const [aramaMetni, setAramaMetni] = useState("");
   const [seciliSehir, setSeciliSehir] = useState("");
   const [seciliUzmanlik, setSeciliUzmanlik] = useState("");
@@ -32,28 +30,16 @@ export default function Avukatlar() {
       const { data } = await supabase
         .from("avukatlar")
         .select("*")
-        .order("dogrulanmis", { ascending: false })
-        .order("ad_soyad", { ascending: true });
-
-      const { data: degerlendirmeler } = await supabase.from("degerlendirmeler").select("avukat_id, puan");
+        .eq("dogrulanmis", true);
 
       if (!iptalEdildi) {
-        setAvukatlar(data ?? []);
-
-        const gruplar = {};
-        for (const d of degerlendirmeler ?? []) {
-          if (!gruplar[d.avukat_id]) gruplar[d.avukat_id] = [];
-          gruplar[d.avukat_id].push(d.puan);
+        // Sıralama her yüklemede rastgele (Fisher-Yates), hiçbir avukat sabit üstte durmasın.
+        const karisik = [...(data ?? [])];
+        for (let i = karisik.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [karisik[i], karisik[j]] = [karisik[j], karisik[i]];
         }
-        const ortalamalar = {};
-        for (const avukatId in gruplar) {
-          const puanlarListesi = gruplar[avukatId];
-          ortalamalar[avukatId] = {
-            ortalama: puanlarListesi.reduce((t, p) => t + p, 0) / puanlarListesi.length,
-            sayi: puanlarListesi.length,
-          };
-        }
-        setPuanlar(ortalamalar);
+        setAvukatlar(karisik);
         setYukleniyor(false);
       }
     }
@@ -96,11 +82,11 @@ export default function Avukatlar() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-14">
         <div className="text-center">
           <h1 className="text-3xl font-bold text-white sm:text-4xl">
-            Avukat Ekibimiz
+            Avukatlar
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-white/60 sm:text-base">
-            Baro sicili doğrulanmış avukat ekibimizi tanı, görüşmek
-            istediğin avukata randevu talebi gönder.
+            Platformda yer alan, baro sicili doğrulanmış bağımsız avukatları tanı,
+            görüşmek istediğin avukata randevu talebi gönder.
           </p>
         </div>
 
@@ -134,7 +120,7 @@ export default function Avukatlar() {
             onChange={(e) => setSeciliUzmanlik(e.target.value)}
             className="w-full rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white outline-none transition focus:border-turkuaz focus:ring-2 focus:ring-turkuaz/30 [&>option]:bg-gece-yuzey [&>option]:text-white"
           >
-            <option value="">Tüm Uzmanlık Alanları</option>
+            <option value="">Tüm Çalışma Alanları</option>
             {UZMANLIK_ALANLARI.map((alan) => (
               <option key={alan} value={alan}>
                 {alan}
@@ -146,6 +132,18 @@ export default function Avukatlar() {
         {yukleniyor ? (
           <div className="mt-16 flex justify-center">
             <Spinner className="h-8 w-8 text-white" />
+          </div>
+        ) : avukatlar.length === 0 ? (
+          <div className="mx-auto mt-10 max-w-md rounded-2xl border border-dashed border-white/15 p-8 text-center">
+            <p className="text-sm text-white/60">
+              Avukat ağımız kuruluyor. Baro sicil doğrulaması tamamlanan avukatlar burada listelenecek.
+            </p>
+            <Link
+              href="/avukat/kayit"
+              className="mt-5 inline-flex rounded-full bg-turkuaz px-5 py-2.5 text-sm font-semibold text-gece transition hover:bg-turkuaz-parlak"
+            >
+              Avukat mısınız? Başvurun
+            </Link>
           </div>
         ) : filtrelenmisListe.length === 0 ? (
           <p className="mx-auto mt-10 max-w-md rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-white/50">
@@ -175,12 +173,9 @@ export default function Avukatlar() {
                     <div className="mt-1.5 flex items-center gap-2">
                       <DogrulamaRozeti dogrulanmis={avukat.dogrulanmis} />
                     </div>
-                    <div className="mt-1.5">
-                      <YildizGosterge
-                        ortalama={puanlar[avukat.id]?.ortalama ?? 0}
-                        sayi={puanlar[avukat.id]?.sayi ?? 0}
-                      />
-                    </div>
+                    {avukat.baro_sicil_no && (
+                      <p className="mt-1 text-xs text-white/50">Baro sicil no: {avukat.baro_sicil_no}</p>
+                    )}
                   </div>
                 </div>
 

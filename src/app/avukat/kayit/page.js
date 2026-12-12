@@ -165,7 +165,7 @@ export default function AvukatKayit() {
     setHata(null);
 
     if (uzmanlikSecimi.length === 0) {
-      setHata("En az bir uzmanlık alanı seçmelisin.");
+      setHata("En az bir çalışma alanı seçmelisin.");
       return;
     }
 
@@ -212,7 +212,7 @@ export default function AvukatKayit() {
     setZatenKayitli(false);
 
     if (uzmanlikSecimi.length === 0) {
-      setHata("En az bir uzmanlık alanı seçmelisin.");
+      setHata("En az bir çalışma alanı seçmelisin.");
       return;
     }
 
@@ -378,7 +378,7 @@ export default function AvukatKayit() {
 
           <div className="flex flex-col gap-1.5">
             <span className="text-sm font-semibold text-white">
-              Uzmanlık Alanları
+              Çalışma Alanları
             </span>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-white/15 p-4 sm:grid-cols-3">
               {UZMANLIK_ALANLARI.map((alan) => (
@@ -583,7 +583,7 @@ export default function AvukatKayit() {
 
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold text-white">
-            Uzmanlık Alanları
+            Çalışma Alanları
           </span>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-white/15 p-4 sm:grid-cols-3">
             {UZMANLIK_ALANLARI.map((alan) => (

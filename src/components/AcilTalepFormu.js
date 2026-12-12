@@ -93,7 +93,7 @@ export default function AcilTalepFormu({ muvekkilProfil, ilkGorusmeMi, onBasaril
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <p className="flex items-start gap-2 rounded-xl bg-red-500/10 p-3 text-sm text-red-400 ring-1 ring-red-500/20">
           <IconYildirim className="mt-0.5 h-4 w-4 shrink-0" />
-          Talebin, şehrine ve uzmanlık alanına uygun tüm avukatlara ACİL olarak
+          Talebin, şehrine ve çalışma alanına uygun tüm avukatlara ACİL olarak
           gösterilir. İlk kabul eden avukatla görüşmen hemen başlar.
         </p>
 
@@ -117,7 +117,7 @@ export default function AcilTalepFormu({ muvekkilProfil, ilkGorusmeMi, onBasaril
           </TextField>
 
           <TextField
-            label="Uzmanlık Alanı"
+            label="Çalışma Alanı"
             id="acilUzmanlik"
             as="select"
             required

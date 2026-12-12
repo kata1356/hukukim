@@ -14,7 +14,7 @@ export default function GizlilikPolitikasi() {
       <h2>1. Topladığımız Bilgiler</h2>
       <p>
         Kayıt sırasında verdiğin ad soyad, e-posta, telefon, şehir bilgileri
-        ile avukat hesapları için baro sicil numarası ve uzmanlık alanları
+        ile avukat hesapları için baro sicil numarası ve çalışma alanları
         toplanır. Ayrıca gönderdiğin veya aldığın randevu talepleri sistemde
         saklanır.
       </p>

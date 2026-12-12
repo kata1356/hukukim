@@ -19,11 +19,17 @@ export default function OneCikanAvukatlar() {
         .from("avukatlar")
         .select("*")
         .not("profil_fotografi_url", "is", null)
-        .order("dogrulanmis", { ascending: false })
-        .limit(4);
+        .eq("dogrulanmis", true)
+        .limit(40);
 
       if (!iptalEdildi) {
-        setAvukatlar(data ?? []);
+        // Her yüklemede rastgele 4 avukat.
+        const karisik = [...(data ?? [])];
+        for (let i = karisik.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [karisik[i], karisik[j]] = [karisik[j], karisik[i]];
+        }
+        setAvukatlar(karisik.slice(0, 4));
         setYuklendi(true);
       }
     }
@@ -41,10 +47,10 @@ export default function OneCikanAvukatlar() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col items-center gap-2 text-center">
           <span className="rounded-full bg-turkuaz/15 px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-turkuaz">
-            Öne Çıkan Avukatlar
+            Platformdaki Avukatlar
           </span>
           <h2 className="text-2xl font-bold text-white sm:text-3xl">
-            Doğrulanmış Uzmanlarla Tanışın
+            Doğrulanmış Avukatlarla Tanışın
           </h2>
         </div>
 

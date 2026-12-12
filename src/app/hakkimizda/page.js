@@ -20,7 +20,7 @@ export default function Hakkimizda() {
       <ul>
         <li>Müvekkiller hukuki sorunlarını platforma iletir.</li>
         <li>
-          Avukat ekibimizden alanında uzman avukat talebi inceler ve görüntülü
+          Platformdaki bağımsız avukatlardan biri talebi inceler ve görüntülü
           ya da yazılı görüşme için randevu oluşturur.
         </li>
         <li>
@@ -50,8 +50,8 @@ export default function Hakkimizda() {
       </ul>
 
       <p>
-        Görüşmeler, Hukukim ekibinde yer alan baro kayıtlı avukatlar tarafından
-        verilir. Detaylar için{" "}
+        Hukukim bir hukuk bürosu değildir, hukuki hizmet vermez; hukuki hizmeti
+        platformda yer alan bağımsız avukatlar sunar. Detaylar için{" "}
         <a href="/kullanim-sartlari">Kullanım Şartları</a> ve{" "}
         <a href="/iletisim">İletişim</a> sayfalarına bakabilirsin.
       </p>

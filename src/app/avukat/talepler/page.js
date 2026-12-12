@@ -169,7 +169,7 @@ export default function AvukatTalepler() {
       profil={profil}
       rozetler={{ "/avukat/talepler": bekleyenSayisi + acikTalepler.length }}
       baslik="Talepler"
-      aciklama="Şehrine ve uzmanlığına uygun açık talepler ile senin üstlendiğin görüşmeler."
+      aciklama="Şehrine ve çalışma alanlarına uygun açık talepler ile senin üstlendiğin görüşmeler."
     >
       {!profil.dogrulanmis ? (
         <>
@@ -206,7 +206,7 @@ export default function AvukatTalepler() {
             <section className="flex flex-col gap-4">
               {acikTalepler.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-10 text-center text-sm text-white/50">
-                  Şehrine veya uzmanlık alanlarına uygun açık bir talep yok. Yeni talep gelince burada belirir.
+                  Şehrine veya çalışma alanlarına uygun açık bir talep yok. Yeni talep gelince burada belirir.
                 </p>
               ) : (
                 acikTalepler.map((talep) => (

@@ -40,7 +40,7 @@ export default function MesafeliSatisSozlesmesi() {
         ortamda sipariş verdiği, bir avukatla gerçekleştirilecek görüntülü,
         yüz yüze ya da yazılı danışmanlık görüşmesi hizmetinin satışı ve
         ifasına ilişkin olarak tarafların hak ve yükümlülüklerinin
-        belirlenmesidir. Hizmet, Satıcı&apos;nın ekibinde yer alan baro kayıtlı
+        belirlenmesidir. Hizmet, platformda yer alan bağımsız baro kayıtlı
         avukatlar tarafından verilir; ödeme tahsilatı ödeme kuruluşu (iyzico)
         üzerinden Satıcı&apos;ya yapılır.
       </p>

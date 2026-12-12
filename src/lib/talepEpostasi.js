@@ -2,7 +2,7 @@ import "server-only";
 
 // Avukatlara giden "yeni / acil talep" e-postası. Tablo tabanlı ve satır içi (inline) stillerle yazılmıştır,
 // çünkü e-posta istemcilerinin çoğu <style> ve modern CSS'i desteklemez.
-// KVKK: e-postada müvekkilin adı, konusu ve açıklaması yer almaz; yalnızca uzmanlık alanı ve şehir.
+// KVKK: e-postada müvekkilin adı, konusu ve açıklaması yer almaz; yalnızca çalışma alanı ve şehir.
 // Parametrelerin (ad, alan, sehir) çağıran tarafından temizlenmiş (HTML özel karakterleri çıkarılmış) olması gerekir.
 
 // Talebin açık havuzda otomatik iptal edilmesine kadar geçen süre (dakika). Cron rotasıyla aynı olmalıdır.
@@ -28,7 +28,7 @@ export function talepEpostasiOlustur({ acil, ad, alan, sehir, panelAdresi }) {
 
   const baslik = acil ? "Acil bir görüşme talebi sizi bekliyor" : "Yeni bir görüşme talebi açıldı";
   const giris = acil
-    ? "Hukukim'de uzmanlık alanınıza ve bölgenize uygun <strong>ACİL</strong> bir görüşme talebi açıldı. Müvekkil şu an yanıt beklemektedir; <strong>en kısa sürede dönüş yapmanız gerekmektedir.</strong>"
+    ? "Hukukim'de çalışma alanınıza ve bölgenize uygun <strong>ACİL</strong> bir görüşme talebi açıldı. Müvekkil şu an yanıt beklemektedir; <strong>en kısa sürede dönüş yapmanız gerekmektedir.</strong>"
     : "Hukukim'de açık havuza yeni bir görüşme talebi düştü. Uygunsanız talebi panelden üstlenebilirsiniz.";
   const renk = acil ? "#DC2626" : "#0E7490";
   const serit = acil ? "ACİL TALEP" : "YENİ TALEP";
@@ -92,7 +92,7 @@ export function talepEpostasiOlustur({ acil, ad, alan, sehir, panelAdresi }) {
     `Sayın Av. ${ad},`,
     "",
     acil
-      ? "Hukukim'de uzmanlık alanınıza ve bölgenize uygun ACİL bir görüşme talebi açıldı. Müvekkil şu an yanıt beklemektedir; en kısa sürede dönüş yapmanız gerekmektedir."
+      ? "Hukukim'de çalışma alanınıza ve bölgenize uygun ACİL bir görüşme talebi açıldı. Müvekkil şu an yanıt beklemektedir; en kısa sürede dönüş yapmanız gerekmektedir."
       : "Hukukim'de açık havuza yeni bir görüşme talebi düştü. Uygunsanız talebi panelden üstlenebilirsiniz.",
     "",
     `Hukuk alanı : ${alan}`,

@@ -23,7 +23,7 @@ import {
   IconOk,
 } from "./icons";
 
-// Müvekkilin en sık başvurduğu konular; her biri talep formunda ilgili uzmanlık alanını seçili açar.
+// Müvekkilin en sık başvurduğu konular; her biri talep formunda ilgili çalışma alanını seçili açar.
 const HIZLI_KONULAR = [
   { etiket: "Kira ve Tahliye", alan: "Gayrimenkul Hukuku", Icon: IconEv },
   { etiket: "Boşanma ve Velayet", alan: "Boşanma Hukuku", Icon: IconKalp },
@@ -228,7 +228,7 @@ const GUVEN_MADDELERI = [
   { Icon: IconBaro, baslik: "Doğrulanmış avukatlar", metin: "Her avukatın baro kaydı ve kimliği ekibimizce kontrol edilir." },
   { Icon: IconKvkk, baslik: "Gizlilik", metin: "Görüşmeler kaydedilmez; bilgilerin KVKK kapsamında korunur." },
   { Icon: IconCuzdan, baslik: "Şeffaf fiyat", metin: "Süre ve ücret baştan belli. Sürpriz ödeme yok." },
-  { Icon: IconVideo, baslik: "Güvenli görüşme", metin: "Görüntülü görüşme platformun içinde, uçtan uca güvenli yapılır." },
+  { Icon: IconVideo, baslik: "Güvenli görüşme", metin: "Görüntülü görüşme platformun içinde, şifreli bağlantı üzerinden güvenli yapılır." },
 ];
 
 export function GuvenSeridi() {

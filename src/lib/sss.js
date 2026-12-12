@@ -42,7 +42,7 @@ export const SSS_LISTESI = [
   {
     soru: "Hukukim bir hukuk bürosu mudur?",
     cevap:
-      "Hukukim, online hukuki görüşme hizmeti sunan bir platformdur. Görüşmeler, ekibimizde yer alan baro kayıtlı avukatlar tarafından verilir.",
+      "Hukukim, online hukuki görüşme hizmeti sunan bir platformdur. Hukukim bir hukuk bürosu değildir, hukuki hizmet vermez; hukuki hizmeti platformda yer alan bağımsız avukatlar sunar.",
   },
   {
     soru: "Avukat olarak nasıl başvurabilirim?",

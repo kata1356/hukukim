@@ -91,7 +91,7 @@ export default function AcilAvukat() {
     return (
       <AuthShell
         baslik="Acil Avukat Ara"
-        altBaslik="Şehrini ve uzmanlık alanını seç, uygun avukatlar sana ulaşsın."
+        altBaslik="Şehrini ve çalışma alanını seç, uygun avukatlar sana ulaşsın."
       >
         <AcilTalepFormu
           muvekkilProfil={profil}

@@ -30,7 +30,7 @@ export default function KvkkAydinlatmaMetni() {
         <li>İletişim bilgileri: e-posta adresi, telefon numarası (SMS koduyla doğrulanır)</li>
         <li>Konum bilgisi: şehir</li>
         <li>
-          Avukatlar için ayrıca: baro sicil numarası, uzmanlık alanları,
+          Avukatlar için ayrıca: baro sicil numarası, çalışma alanları,
           biyografi, kimlik belgesi ve baro kartı görüntüsü (doğrulama amacıyla
           yüklenir), hakediş ödemesi için IBAN
         </li>

@@ -32,7 +32,7 @@ export default function HukukAlanlari() {
           öncesinde net olarak gösterilir.
         </li>
         <li>
-          <strong>Görüşme:</strong> Talep, alanında uzman bir avukatımız tarafından üstlenilir ve
+          <strong>Görüşme:</strong> Talep, platformdaki bağımsız bir avukat tarafından üstlenilir ve
           görüşme görüntülü ya da yazılı olarak yapılır.
         </li>
       </ul>
