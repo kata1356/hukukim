@@ -19,6 +19,8 @@ const ROTALAR = [
   { yol: "/hakkimizda", oncelik: 0.4 },
   { yol: "/hukuk-alanlari", oncelik: 0.7 },
   { yol: "/rehber", oncelik: 0.7 },
+  { yol: "/araclar", oncelik: 0.7 },
+  ...["kira-artis-orani-hesaplama", "kidem-ihbar-tazminati-hesaplama", "issizlik-maasi-hesaplama"].map((a) => ({ yol: `/araclar/${a}`, oncelik: 0.8 })),
   ...["kira", "is", "aile", "icra"].map((a) => ({ yol: `/hukuk-alanlari/${a}`, oncelik: 0.6 })),
   ...REHBERLER.map((r) => ({ yol: `/rehber/${r.slug}`, oncelik: 0.7 })),
 ];
