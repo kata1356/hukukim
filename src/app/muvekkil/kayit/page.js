@@ -14,6 +14,8 @@ import Honeypot from "@/components/Honeypot";
 import GoogleGirisButonu from "@/components/GoogleGirisButonu";
 import Spinner from "@/components/Spinner";
 import { IconOnay } from "@/components/icons";
+import { metaOlay } from "@/lib/metaPixel";
+import { googleKayitDonusumu } from "@/lib/googleEtiketi";
 
 export default function MuvekkilKayit() {
   const router = useRouter();
@@ -111,6 +113,9 @@ export default function MuvekkilKayit() {
       return { basarili: false, hata: turkceHataMesaji(tamamlaSonucu.hata) };
     }
 
+    // Reklam ölçümü: kayıt tamamlandı (kişisel veri gönderilmez, çerez onayı yoksa hiçbir şey olmaz).
+    metaOlay("CompleteRegistration");
+    googleKayitDonusumu();
     router.push("/muvekkil/panel");
     return { basarili: true };
   }
