@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/site";
+import { REHBERLER } from "@/lib/rehberler";
 
 const ROTALAR = [
   { yol: "", oncelik: 1 },
@@ -17,6 +18,8 @@ const ROTALAR = [
   { yol: "/iletisim", oncelik: 0.4 },
   { yol: "/hakkimizda", oncelik: 0.4 },
   { yol: "/hukuk-alanlari", oncelik: 0.7 },
+  { yol: "/rehber", oncelik: 0.7 },
+  ...REHBERLER.map((r) => ({ yol: `/rehber/${r.slug}`, oncelik: 0.7 })),
 ];
 
 export default function sitemap() {

@@ -544,7 +544,7 @@ export default async function AnaSayfa() {
                 Kategoriler ve Alt Kategoriler
               </Link>
               <Link href="/avukat/kayit" className="rounded-full border border-white/15 px-5 py-2.5 text-white transition hover:bg-white/5">
-                Avukat Ekibimize Başvur
+                Avukat Olarak Başvur
               </Link>
             </div>
           </div>
@@ -834,7 +834,8 @@ export default async function AnaSayfa() {
             <ul className="mt-4 flex flex-col gap-2 text-sm text-white/50">
               <li><a href="#hukuk-alanlari" className="hover:text-white">Hukuk Alanları</a></li>
               <li><Link href="/hukuk-alanlari" className="hover:text-white">Hukuk Alanları ve Hizmetler</Link></li>
-              <li><Link href="/avukatlar" className="hover:text-white">Avukat Ekibimiz</Link></li>
+              <li><Link href="/avukatlar" className="hover:text-white">Avukatlar</Link></li>
+              <li><Link href="/rehber" className="hover:text-white">Hukuki Rehberler</Link></li>
               <li><Link href="/mevzuat" className="hover:text-white">Mevzuat</Link></li>
             </ul>
           </div>

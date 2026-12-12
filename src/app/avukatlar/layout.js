@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Avukat Ekibimiz",
+  title: "Avukatlar",
   description: "Baro sicili doğrulanmış avukat ekibimizi incele.",
 };
 
