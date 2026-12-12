@@ -15,6 +15,7 @@ import VideoGorusmeButonu from "@/components/VideoGorusmeButonu";
 import SikayetButonu from "@/components/SikayetButonu";
 import DogrulamaDurumKarti from "@/components/DogrulamaDurumKarti";
 import TalepOnizleme from "@/components/TalepOnizleme";
+import KabulSayaci from "@/components/KabulSayaci";
 import { IconKonum, IconUzmanlik, IconOnay, IconRed, IconTakvim, IconYildirim } from "@/components/icons";
 
 const FILTRELER = [
@@ -357,6 +358,8 @@ export default function AvukatTalepler() {
                         </button>
                       </div>
                     )}
+
+                    {talep.gorusme_sekli === "goruntulu" && <KabulSayaci talep={talep} rol="avukat" />}
 
                     {talep.durum === "kabul" && talep.gorusme_sekli === "goruntulu" && (
                       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">

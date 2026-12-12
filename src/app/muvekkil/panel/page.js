@@ -21,6 +21,7 @@ import GorusmeSekliEtiketi from "@/components/GorusmeSekliEtiketi";
 import StatKarti from "@/components/StatKarti";
 import DegerlendirmeFormu from "@/components/DegerlendirmeFormu";
 import VideoGorusmeButonu from "@/components/VideoGorusmeButonu";
+import KabulSayaci from "@/components/KabulSayaci";
 import { tarihFormatla } from "@/lib/gorusmeSekli";
 import {
   IconOnay,
@@ -595,6 +596,8 @@ export default function MuvekkilPanel() {
                         </span>
                       )}
                     </div>
+
+                    {talep.gorusme_sekli === "goruntulu" && <KabulSayaci talep={talep} rol="muvekkil" />}
 
                     {(talep.durum === "kabul" || talep.durum === "tamamlandi") && (
                       <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-white/10 pt-3">

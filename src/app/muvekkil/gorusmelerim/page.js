@@ -13,6 +13,7 @@ import DurumRozeti from "@/components/DurumRozeti";
 import GorusmeSekliEtiketi from "@/components/GorusmeSekliEtiketi";
 import DegerlendirmeFormu from "@/components/DegerlendirmeFormu";
 import VideoGorusmeButonu from "@/components/VideoGorusmeButonu";
+import KabulSayaci from "@/components/KabulSayaci";
 import SikayetButonu from "@/components/SikayetButonu";
 import { IconArama, IconYildiz, IconSaat, IconOnay } from "@/components/icons";
 
@@ -227,6 +228,8 @@ export default function MuvekkilGorusmelerim() {
                       </span>
                     )}
                   </div>
+
+                  {talep.gorusme_sekli === "goruntulu" && <KabulSayaci talep={talep} rol="muvekkil" />}
 
                   <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
                     {talep.durum === "kabul" && talep.gorusme_sekli === "goruntulu" && (

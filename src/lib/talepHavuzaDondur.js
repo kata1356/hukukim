@@ -3,8 +3,9 @@ import { supabaseAdmin } from "./supabaseAdmin";
 import { genelTalepBildir } from "./talepBildirimi";
 import { adminBildir, kullaniciOzeti } from "./adminBildirim";
 
-// Üstlenen avukat bu süre içinde görüşmeyi başlatmazsa talep havuza döner.
-export const KABUL_ZAMAN_ASIMI_DAKIKA = 30;
+import { KABUL_ZAMAN_ASIMI_DAKIKA } from "./kabulSuresi";
+
+export { KABUL_ZAMAN_ASIMI_DAKIKA };
 
 // Bir avukat bu kadar talebi 30 gün içinde bırakırsa yöneticiye haber gider.
 const TEKRAR_ESIGI = 3;
