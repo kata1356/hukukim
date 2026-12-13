@@ -1,9 +1,13 @@
 // Yeni rehber yazıları. alanSlug: /hukuk-alanlari/{alanSlug} sayfasına gider. arac: varsa ilgili hesaplama aracı.
 // Genel bilgilendirme amaçlıdır; kanun maddeleri ve süreler temel çerçeveyi verir, parasal sınırlar için rakam verilmez.
 
-export const YENI_REHBERLER = [
+import { YENI_REHBERLER_2 } from "./rehberlerYeni2";
+import { EK_BOLUMLER } from "./rehberlerEk";
+
+const ILK_IKI = [
   {
     slug: "kiraci-evi-bosaltmiyor-ne-yapmali",
+    taslak: true,
     baslik: "Kiracı Evi Boşaltmıyor, Ne Yapmalıyım?",
     ozet: "Kiracı evi boşaltmadığında ev sahibinin izleyebileceği yollar: ihtar, tahliye taahhütnamesi, tahliye davası ve icra yoluyla tahliye. Adım adım rehber.",
     alan: "Kira Hukuku",
@@ -30,21 +34,32 @@ export const YENI_REHBERLER = [
         baslik: "2. Adım: Süre bittiyse sözleşmenin kendiliğinden uzadığını unutma",
         paragraflar: [
           "Belirli süreli kira sözleşmesinin süresi dolduğunda, taraflar bir işlem yapmazsa sözleşme aynı koşullarla bir yıl uzar. Yani süre bitti diye kiracı otomatik olarak evi boşaltmak zorunda kalmaz. Ev sahibi, konut kiralarında sözleşmeyi kural olarak yalnızca kanunda sayılan sebeplerle sona erdirebilir.",
-          "Kanunda sayılan başlıca sebepler şunlardır: kendisinin, eşinin ya da yakınlarının konut ihtiyacı, evin yeni malikinin ihtiyacı, evin esaslı bir onarım ya da yeniden inşa nedeniyle boşaltılması gerekliliği ve kira bedelinin ödenmemesi. Ayrıca uzun süredir devam eden sözleşmelerde, kanundaki süreler ve bildirim koşullarına uyularak fesih mümkündür.",
+          "Kanunda sayılan başlıca sebepler şunlardır: kendisinin, eşinin ya da yakınlarının konut ihtiyacı, evin yeni malikinin ihtiyacı, evin esaslı bir onarım ya da yeniden inşa nedeniyle boşaltılması gerekliliği ve kira bedelinin ödenmemesi.",
           "Bu sebeplerden biri varsa, sözleşmeyi sona erdirdiğini kiracıya yazılı olarak bildirmen ve kanundaki süreleri kaçırmaman gerekir. Süreler kısa ve kesindir; bildirimi hatalı ya da geç yapmak tahliye davasını kaybetmene yol açabilir.",
+        ],
+      },
+      {
+        baslik: "Tahliye sebepleri ve süreleri",
+        paragraflar: ["Aşağıdaki sebeplerin her birinin kendi şartı ve süresi vardır. Süreyi kaçırmak, sebep doğru olsa bile hakkını kaybettirir."],
+        liste: [
+          "Konut ihtiyacı: İhtiyaç nedeniyle tahliye davasının, belirli süreli sözleşmede sürenin bitiminden itibaren 1 ay içinde açılması gerekir (TBK m.350).",
+          "İki haklı ihtar: Kira bedeli bir kira yılı içinde iki kez haklı olarak ihtar edilmişse, bu sebebe dayanarak tahliye istenebilir (TBK m.352/2).",
+          "10 yıllık uzama süresi: Sözleşme 10 yıllık uzama süresini doldurduktan sonra ev sahibi, her uzama yılının bitiminden en az 3 ay önce bildirmek şartıyla, gerekçe göstermeden sözleşmeyi sona erdirebilir (TBK m.347).",
+          "Kira bedelinin ödenmemesi: Aşağıdaki 3. adımda anlatılan yazılı ihtar yoluyla (TBK m.315).",
         ],
       },
       {
         baslik: "3. Adım: Kira ödenmiyorsa ihtar çek",
         paragraflar: [
           "Kiracı kira bedelini ödemiyorsa, ödeme için en az 30 gün süre veren yazılı bir ihtar göndermen gerekir (konut ve çatılı işyeri kiralarında). Bu ihtar genellikle noter aracılığıyla yapılır, çünkü tebliğ edildiği tarih ispatlanabilir. İhtarda, bu süre içinde ödeme yapılmazsa sözleşmenin feshedileceği açıkça yazılmalıdır.",
-          "Kiracı süre içinde ödeme yaparsa fesih hakkın doğmaz. Ödeme yapmazsa sözleşmeyi feshedebilir ve tahliye yoluna gidebilirsin. Kira alacağı için ayrıca icra takibi başlatmak da mümkündür.",
+          "Kiracı süre içinde ödeme yaparsa fesih hakkın doğmaz. Ödeme yapmazsa sözleşmeyi feshedebilir ve tahliye yoluna gidebilirsin. Kira alacağı için ayrıca icra takibi başlatmak da mümkündür. Kira borcuna dayalı icra takibinde borçlu ödeme emrine 7 gün içinde itiraz edebilir; itiraz ederse takip durur.",
         ],
       },
       {
         baslik: "4. Adım: Elinde tahliye taahhütnamesi varsa",
         paragraflar: [
           "Kiracı, kira ilişkisi başladıktan sonra, özgür iradesiyle ve belirli bir tahliye tarihi yazarak taahhütname vermişse, bu belgeye dayanarak icra dairesi aracılığıyla tahliye talep edilebilir. Kira sözleşmesinin yapıldığı gün, tarihsiz ya da boş bırakılarak imzalatılan taahhütler genellikle geçerli sayılmaz.",
+          "Taahhütte yazan tahliye tarihinden itibaren 1 ay içinde icra takibi başlatılmalı veya dava açılmalıdır (TBK m.352/1). Bu süre kaçırılırsa taahhüde dayanılamaz.",
           "Taahhütnamenin geçerli olup olmadığı, hangi koşullarla düzenlendiğine göre değişir. Bu belgeye dayanarak harekete geçmeden önce bir avukata kısa bir görüşme yapman yerinde olur.",
         ],
       },
@@ -52,7 +67,7 @@ export const YENI_REHBERLER = [
         baslik: "5. Adım: Tahliye davası açmak",
         paragraflar: [
           "Yukarıdaki yollar sonuç vermezse ya da uygun değilse, kiralanan taşınmazın tahliyesi için dava açılır. Kira ilişkisinden doğan davalara Sulh Hukuk Mahkemesi bakar. Dava dilekçesinde tahliye sebebini (örneğin konut ihtiyacı ya da kira bedelinin ödenmemesi) ve bunu destekleyen belgeleri açıkça göstermen gerekir.",
-          "Kira uyuşmazlıklarında dava açmadan önce arabulucuya başvurmak zorunlu olabilir. Bu kural, uyuşmazlığın türüne göre değişebildiği için güncel kapsamı bir avukattan öğrenmen iyi olur.",
+          "Kira uyuşmazlıklarında dava açmadan önce arabulucuya başvurmak zorunludur (6325 sayılı Kanun m.18/B). Arabulucuya gitmeden açılan dava usulden reddedilir. Tahliye taahhüdüne veya kira borcuna dayalı icra yoluyla tahliye takiplerinde bu şart yoktur.",
           "Mahkeme tahliyeye karar verir ve kiracı yine de evi boşaltmazsa, kararı icra dairesine götürerek zorla tahliye talep edebilirsin. Fiili tahliyeyi icra memurları gerçekleştirir.",
         ],
       },
@@ -100,6 +115,7 @@ export const YENI_REHBERLER = [
   },
   {
     slug: "ev-sahibi-depozitoyu-geri-vermiyor",
+    taslak: true,
     baslik: "Ev Sahibi Depozitoyu Geri Vermiyor: Ne Yapabilirsin?",
     ozet: "Ev sahibi depozitoyu iade etmediğinde izleyebileceğin yollar: yazılı talep, ihtar, icra takibi ve dava. Depozitodan hangi kesintiler yapılabilir?",
     alan: "Kira Hukuku",
@@ -148,8 +164,9 @@ export const YENI_REHBERLER = [
       {
         baslik: "4. Adım: İcra takibi ya da dava",
         paragraflar: [
-          "İhtara rağmen depozito iade edilmezse iki yoldan gidebilirsin. Birincisi, ilamsız icra takibi başlatmaktır. Ev sahibi borca itiraz ederse takip durur ve itirazın iptali için dava açman gerekir. İkincisi, doğrudan alacak davası açmaktır. Kira ilişkisinden doğan davalara Sulh Hukuk Mahkemesi bakar.",
-          "Hangi yolun senin için uygun olduğu, elindeki belgelere ve ev sahibinin tutumuna göre değişir. Depozito bir bankada hesapta duruyorsa, bankaya yapılacak başvuru da gündeme gelebilir. Bu konuda kanunun öngördüğü süreleri ve usulü öğrenmek için bir avukatla görüşmek yerinde olur.",
+          "İhtara rağmen depozito iade edilmezse iki yoldan gidebilirsin. Birincisi, ilamsız icra takibi başlatmaktır. Ev sahibi ödeme emrine 7 gün içinde itiraz ederse takip durur ve itirazın iptali için dava açman gerekir. İkincisi, doğrudan alacak davası açmaktır. Kira ilişkisinden doğan davalara Sulh Hukuk Mahkemesi bakar.",
+          "Hangi yolun senin için uygun olduğu, elindeki belgelere ve ev sahibinin tutumuna göre değişir. Depozito bir bankada hesapta duruyorsa, bankaya yapılacak başvuru da gündeme gelebilir.",
+          "Depozito bankada vadeli hesaptaysa, banka parayı ancak iki tarafın rızasıyla, kesinleşmiş icra takibiyle veya kesinleşmiş mahkeme kararıyla geri verir. Ancak ev sahibi, sözleşmenin bitiminden itibaren 3 ay içinde kiracıya karşı dava açtığını veya icra takibi başlattığını bankaya yazılı bildirmezse, banka kiracının talebi üzerine depozitoyu iade etmek zorundadır (TBK m.342/3).",
         ],
       },
       {
@@ -195,3 +212,14 @@ export const YENI_REHBERLER = [
     ],
   },
 ];
+
+// Ek bölümler, "Özet" bölümünden önce eklenir.
+const EKLI = YENI_REHBERLER_2.map((r) => {
+  const ek = EK_BOLUMLER[r.slug] ?? [];
+  const bolumler = [...r.bolumler];
+  const ozetIndeks = bolumler.findIndex((b) => b.baslik.startsWith("Özet"));
+  bolumler.splice(ozetIndeks === -1 ? bolumler.length : ozetIndeks, 0, ...ek);
+  return { ...r, bolumler };
+});
+
+export const YENI_REHBERLER = [...ILK_IKI, ...EKLI];

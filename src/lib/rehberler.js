@@ -191,7 +191,9 @@ const ESKI_REHBERLER = [
   },
 ];
 
-export const REHBERLER = [...ESKI_REHBERLER, ...YENI_REHBERLER];
+// taslak: true olan yazılar avukat onayına kadar yayınlanmaz (sayfa, sitemap ve listede görünmez).
+export const TASLAK_REHBERLER = YENI_REHBERLER.filter((r) => r.taslak);
+export const REHBERLER = [...ESKI_REHBERLER, ...YENI_REHBERLER].filter((r) => !r.taslak);
 
 export function rehberBul(slug) {
   return REHBERLER.find((r) => r.slug === slug) ?? null;
