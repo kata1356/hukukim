@@ -6,6 +6,7 @@ import { tarihFormatla } from "@/lib/gorusmeSekli";
 import { avukatPayiHesapla } from "@/lib/odemeYardimci";
 import { useAvukatProfili } from "@/lib/useAvukatProfili";
 import { useAvukatTalepleri } from "@/lib/useAvukatTalepleri";
+import CevapBekleyenUyari from "@/components/CevapBekleyenUyari";
 import AvukatShell from "@/components/AvukatShell";
 import Avatar from "@/components/Avatar";
 import Spinner from "@/components/Spinner";
@@ -178,6 +179,7 @@ export default function AvukatTalepler() {
         </>
       ) : (
         <>
+          <CevapBekleyenUyari sayi={acikTalepler.length + bekleyenSayisi} href="/avukat/talepler" />
           <div className="flex gap-1 rounded-lg bg-white/5 p-1 sm:w-fit">
             {[
               { anahtar: "havuz", etiket: "Açık Havuz", sayi: acikTalepler.length },

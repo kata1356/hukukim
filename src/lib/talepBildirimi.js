@@ -4,6 +4,7 @@ import { smsGonder } from "./sms";
 import { epostaGonder } from "./eposta";
 import { talepEpostasiOlustur } from "./talepEpostasi";
 import { SITE_URL } from "./site";
+import { sessizSaatMi } from "./sessizSaat";
 
 // Bir talepte en fazla kaç avukata bildirim gider (bildirim seli ve SMS maliyeti için sınır).
 const EN_FAZLA_AVUKAT = 30;
@@ -25,12 +26,14 @@ function temizle(metin) {
 const SADECE_UYGUN_AVUKATLAR = false;
 
 // Baro doğrulaması onaylı avukatlar; talebin şehrine ve/veya uzmanlık alanına uyanlar önce gelir.
-async function uygunAvukatlar(talep, haricAvukatIds = []) {
+// sadeceAvukatIds: yalnızca test için; doluysa bildirim yalnızca bu avukatlara gider.
+async function uygunAvukatlar(talep, haricAvukatIds = [], sadeceAvukatIds = null) {
   const { data: avukatlar, error } = await supabaseAdmin.from("avukatlar").select("*").eq("dogrulanmis", true);
   if (error) throw error;
 
   return (avukatlar ?? [])
     .filter((avukat) => !haricAvukatIds.includes(avukat.id))
+    .filter((avukat) => !sadeceAvukatIds || sadeceAvukatIds.includes(avukat.id))
     .map((avukat) => {
       const sehirUyar = Boolean(talep.hedef_sehir) && avukat.sehir === talep.hedef_sehir;
       const alanUyar = (avukat.uzmanlik_alanlari ?? []).includes(talep.hedef_uzmanlik_alani);
@@ -42,11 +45,20 @@ async function uygunAvukatlar(talep, haricAvukatIds = []) {
     .map((x) => x.avukat);
 }
 
+// Talep takibi için olay kaydı (gorusme_olaylari). Tablo yoksa ya da hata olursa akış etkilenmez.
+export async function olayYaz(talepId, rol, olay, kullaniciId = null) {
+  try {
+    await supabaseAdmin.from("gorusme_olaylari").insert({ randevu_talep_id: talepId, rol, olay, kullanici_id: kullaniciId });
+  } catch {
+    // takip kaydı bildirimi engellemez
+  }
+}
+
 // Ödemesi tamamlanmış (ya da ücretsiz denemeli) bir genel havuz talebi için uygun avukatlara haber verir.
 // KVKK: mesajlara müvekkilin adı, konusu ve açıklaması yazılmaz; yalnızca şehir ve uzmanlık alanı.
 // Hata olursa talep akışı etkilenmesin diye hiçbir şey fırlatmaz.
 // haricAvukatIds: bildirim gitmeyecek avukatlar (örn. talebi az önce bırakan avukat).
-export async function genelTalepBildir(talepId, { haricAvukatIds = [] } = {}) {
+export async function genelTalepBildir(talepId, { haricAvukatIds = [], sadeceAvukatIds = null } = {}) {
   try {
     const { data: talep } = await supabaseAdmin
       .from("randevu_talepleri")
@@ -57,7 +69,7 @@ export async function genelTalepBildir(talepId, { haricAvukatIds = [] } = {}) {
     if (!talep || talep.tur !== "genel" || talep.durum !== "bekliyor" || talep.avukat_id) return;
     if (!["odendi", "muaf"].includes(talep.odeme_durumu)) return;
 
-    const avukatlar = await uygunAvukatlar(talep, haricAvukatIds);
+    const avukatlar = await uygunAvukatlar(talep, haricAvukatIds, sadeceAvukatIds);
     if (avukatlar.length === 0) return;
 
     const sehir = temizle(talep.hedef_sehir) || "—";
@@ -77,12 +89,12 @@ export async function genelTalepBildir(talepId, { haricAvukatIds = [] } = {}) {
     if (bildirimHatasi) console.error("Talep bildirimi eklenemedi:", bildirimHatasi.message);
 
     if (EPOSTA_VE_SMS_SADECE_ACIL && !acil) return;
-    const smsGidecek = acil;
-
-    // 2) E-posta ve 3) SMS. Anahtarlar tanımlı değilse ilgili adım atlanır/başarısız olur ve loglanır.
+    // SMS: acil talepler her saatte gider; normal talepler yalnızca alanı uyan avukatlara ve sessiz saat (23:00-08:00) dışında.
+    // Sessiz saatte normal talep için yalnızca e-posta gider. Mesajda kişisel veri yoktur (müvekkil adı, telefonu, sorun metni).
+    const sessiz = sessizSaatMi();
     const smsMetni = acil
-      ? `Hukukim ACIL talep: ${alan}/${sehir}. En kisa surede donus yapmaniz gerekmektedir. hukukim.com/avukat/talepler`
-      : `Hukukim yeni talep: ${alan}/${sehir}. hukukim.com/avukat/talepler`;
+      ? `Hukukim ACIL talep: ${alan}. En kisa surede donus yapmaniz gerekmektedir. ${panelAdresi}`
+      : `Hukukim: ${alan} alanında yeni görüşme talebiniz var. Görüntülemek için: ${panelAdresi}`;
 
     const gonderimler = avukatlar.flatMap((avukat) => {
       const isler = [];
@@ -92,7 +104,6 @@ export async function genelTalepBildir(talepId, { haricAvukatIds = [] } = {}) {
           acil,
           ad: temizle(avukat.ad_soyad),
           alan,
-          sehir,
           panelAdresi,
         });
         isler.push(
@@ -109,14 +120,17 @@ export async function genelTalepBildir(talepId, { haricAvukatIds = [] } = {}) {
       }
 
       // SMS yalnızca doğrulanmış telefona gönderilir.
-      if (smsGidecek && avukat.telefon && avukat.telefon_dogrulandi !== false) {
-        isler.push(smsGonder(avukat.telefon, smsMetni));
+      const alanUyar = (avukat.uzmanlik_alanlari ?? []).includes(talep.hedef_uzmanlik_alani);
+      const smsIzni = acil || (!sessiz && alanUyar);
+      if (smsIzni && avukat.telefon && avukat.telefon_dogrulandi !== false) {
+        isler.push(smsGonder(avukat.telefon, smsMetni, { bilgilendirme: true }));
       }
 
       return isler;
     });
 
     const sonuclar = await Promise.allSettled(gonderimler);
+    await olayYaz(talepId, "avukat", "avukat_bildirimi");
     const basarisiz = sonuclar.filter((s) => s.status === "rejected");
     if (basarisiz.length > 0) {
       console.error(
@@ -126,5 +140,46 @@ export async function genelTalepBildir(talepId, { haricAvukatIds = [] } = {}) {
     }
   } catch (hata) {
     console.error("Talep bildirimi başarısız:", hata?.message ?? hata);
+  }
+}
+
+// Hâlâ üstlenilmemiş bir talep için ikinci hatırlatma SMS'i (yalnızca SMS; kişisel veri yok).
+// Normal talepte sessiz saat (23:00-08:00) kuralı geçerlidir; yalnızca alanı uyan avukatlara gider.
+// Talebi bırakmış avukatlara gönderilmez. Dönüş: gönderilen SMS sayısı.
+export async function genelTalepHatirlat(talepId, { sadeceAvukatIds = null } = {}) {
+  try {
+    const { data: talep } = await supabaseAdmin
+      .from("randevu_talepleri")
+      .select("id, tur, acil, durum, avukat_id, hedef_sehir, hedef_uzmanlik_alani, odeme_durumu")
+      .eq("id", talepId)
+      .maybeSingle();
+
+    if (!talep || talep.tur !== "genel" || talep.durum !== "bekliyor" || talep.avukat_id) return 0;
+    if (!["odendi", "muaf"].includes(talep.odeme_durumu)) return 0;
+
+    const acil = Boolean(talep.acil);
+    if (!acil && sessizSaatMi()) return 0;
+
+    let haric = [];
+    try {
+      const { data: birakanlar } = await supabaseAdmin.from("talep_birakmalari").select("avukat_id").eq("talep_id", talepId);
+      haric = (birakanlar ?? []).map((b) => b.avukat_id);
+    } catch {
+      // tablo yoksa dışlama yapılmaz
+    }
+
+    const avukatlar = await uygunAvukatlar(talep, haric, sadeceAvukatIds);
+    const alan = temizle(talep.hedef_uzmanlik_alani) || "Genel";
+    const metin = `Hukukim: Cevap bekleyen ${alan} talebi var. Görüntülemek için: ${SITE_URL}/avukat/talepler`;
+
+    const hedefler = avukatlar.filter(
+      (a) => a.telefon && a.telefon_dogrulandi !== false && (acil || (a.uzmanlik_alanlari ?? []).includes(talep.hedef_uzmanlik_alani))
+    );
+    const sonuclar = await Promise.allSettled(hedefler.map((a) => smsGonder(a.telefon, metin, { bilgilendirme: true })));
+    await olayYaz(talepId, "avukat", "avukat_hatirlatma");
+    return sonuclar.filter((s) => s.status === "fulfilled").length;
+  } catch (hata) {
+    console.error("Talep hatırlatması başarısız:", hata?.message ?? hata);
+    return 0;
   }
 }

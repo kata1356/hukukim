@@ -3,12 +3,16 @@ import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { ilkOdemeyiIadeEt } from "@/lib/iade";
 import { denemeHakkiniGeriVer } from "@/lib/talepYardimci";
 import { talebiHavuzaDondur, KABUL_ZAMAN_ASIMI_DAKIKA } from "@/lib/talepHavuzaDondur";
+import { genelTalepHatirlat } from "@/lib/talepBildirimi";
+import { musaitDegilBildir } from "@/lib/talepTakip";
 
 // Odenip 15 dakika icinde hicbir avukat tarafindan ustlenilmeyen talepleri
 // otomatik iptal edip, ucretli olanlar icin iyzico uzerinden iade baslatir.
 // Ayrica ustlenilip KABUL_ZAMAN_ASIMI_DAKIKA icinde baslamayan goruntulu gorusmeleri havuza dondurur.
 // Vercel Cron (gunluk) ve Supabase pg_cron (5 dakikada bir) tarafindan cagirilir.
 const ZAMAN_ASIMI_DAKIKA = 15;
+// Hâlâ üstlenilmemiş talep için ikinci hatırlatma SMS'i bu dakikadan sonra gider (iptal süresi 15 dk olduğu için 30. dk uygulanamaz).
+const HATIRLATMA_DAKIKA = 5;
 
 export async function GET(request) {
   const yetkiBasligi = request.headers.get("authorization") ?? "";
@@ -55,6 +59,40 @@ export async function GET(request) {
     yeniDonenIdler = new Set((yeniDonenler ?? []).map((t) => t.id));
   } catch {
     // Sutun yoksa eski davranis surer.
+  }
+
+  // 1b) Hâlâ üstlenilmemiş taleplere (5 dk geçti, iptale 15 dk kala) tek seferlik hatırlatma SMS'i.
+  const hatirlatilanlar = [];
+  try {
+    const hatirlatmaEsigi = new Date(Date.now() - HATIRLATMA_DAKIKA * 60 * 1000).toISOString();
+    const { data: adaylar } = await supabaseAdmin
+      .from("randevu_talepleri")
+      .select("id, created_at, havuza_donus_zamani")
+      .eq("durum", "bekliyor")
+      .eq("tur", "genel")
+      .is("avukat_id", null)
+      .in("odeme_durumu", ["odendi", "muaf"])
+      .lt("created_at", hatirlatmaEsigi);
+
+    const uygunlar = (adaylar ?? []).filter((t) => {
+      const baslangic = t.havuza_donus_zamani && t.havuza_donus_zamani > t.created_at ? t.havuza_donus_zamani : t.created_at;
+      return baslangic < hatirlatmaEsigi && baslangic >= esikZaman;
+    });
+
+    if (uygunlar.length > 0) {
+      const { data: gonderilmis } = await supabaseAdmin
+        .from("gorusme_olaylari")
+        .select("randevu_talep_id")
+        .eq("olay", "avukat_hatirlatma")
+        .in("randevu_talep_id", uygunlar.map((t) => t.id));
+      const zatenVar = new Set((gonderilmis ?? []).map((o) => o.randevu_talep_id));
+      for (const t of uygunlar.filter((x) => !zatenVar.has(x.id))) {
+        const sayi = await genelTalepHatirlat(t.id);
+        hatirlatilanlar.push({ talepId: t.id, smsSayisi: sayi });
+      }
+    }
+  } catch (hata) {
+    console.error("Hatirlatma adimi basarisiz:", hata?.message ?? hata);
   }
 
   // 2) Hic ustlenilmeyen talepleri iptal et ve iade et.
@@ -104,8 +142,11 @@ export async function GET(request) {
       }
     }
 
+    // Müvekkile "müsait avukat bulunamadı" haberi: yalnızca iptal ve (varsa) iade başarılıysa, tek seferlik.
+    if (durumGuncellendi && iadeBasarili) await musaitDegilBildir(talep.id);
+
     sonuclar.push({ talepId: talep.id, iadeBasarili, durumGuncellendi });
   }
 
-  return NextResponse.json({ islenenSayisi: sonuclar.length, sonuclar, havuzaDonenler });
+  return NextResponse.json({ islenenSayisi: sonuclar.length, sonuclar, havuzaDonenler, hatirlatilanlar });
 }

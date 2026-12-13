@@ -18,7 +18,8 @@ function netgsmNumarasi(telefon) {
 // Netgsm yanıt kodları: "00", "01", "02" başarılı (jobid döner); diğerleri hatadır.
 const BASARILI_KODLAR = new Set(["00", "01", "02"]);
 
-export async function smsGonder(telefon, mesaj) {
+// bilgilendirme: true ise mesaj "bilgilendirme/işlem" türünde gider (İYS filtresi "0": ticari ileti değil).
+export async function smsGonder(telefon, mesaj, { bilgilendirme = false } = {}) {
   const kullanici = process.env.NETGSM_USERCODE;
   const sifre = process.env.NETGSM_PASSWORD;
   const baslik = process.env.NETGSM_HEADER;
@@ -36,7 +37,8 @@ export async function smsGonder(telefon, mesaj) {
     encoding: "TR",
     messages: [{ msg: mesaj, no: netgsmNumarasi(telefon) }],
   };
-  if (process.env.NETGSM_IYS_FILTER) govde.iysfilter = process.env.NETGSM_IYS_FILTER;
+  if (bilgilendirme) govde.iysfilter = "0";
+  else if (process.env.NETGSM_IYS_FILTER) govde.iysfilter = process.env.NETGSM_IYS_FILTER;
 
   const yanit = await fetch(NETGSM_URL, {
     method: "POST",

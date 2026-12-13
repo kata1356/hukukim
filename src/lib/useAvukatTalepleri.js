@@ -6,6 +6,26 @@ import { supabase } from "@/lib/supabaseClient";
 // true: havuzda yalnızca şehri/uzmanlığı uyan talepler görünür. false: tüm talepler görünür (uyanlar üstte).
 const SADECE_UYGUN_TALEPLER = false;
 
+// Açık havuzda görülen taleplerin görüntülenme kaydı (cevap süresi takibi). Her talep oturum başına bir kez bildirilir.
+const bildirilenTalepler = new Set();
+async function goruntulemeBildir(talepIdleri) {
+  const yeni = talepIdleri.filter((id) => !bildirilenTalepler.has(id));
+  if (yeni.length === 0) return;
+  yeni.forEach((id) => bildirilenTalepler.add(id));
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data?.session?.access_token;
+    if (!token) return;
+    await fetch("/api/talep/goruntulendi", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ talepIds: yeni }),
+    });
+  } catch {
+    // takip kaydı arayüzü etkilemez
+  }
+}
+
 // Avukatın kendi talepleri ile açık havuz taleplerini yükler ve gerçek zamanlı olarak günceller.
 export function useAvukatTalepleri(profil) {
   const [talepler, setTalepler] = useState([]);
@@ -45,7 +65,10 @@ export function useAvukatTalepleri(profil) {
       const sirali = [...liste].sort(
         (a, b) => Number(b.acil) - Number(a.acil) || uyumPuani(b) - uyumPuani(a)
       );
-      if (!iptalEdildi) setAcikTalepler(sirali);
+      if (!iptalEdildi) {
+        setAcikTalepler(sirali);
+        goruntulemeBildir(sirali.map((t) => t.id));
+      }
     }
 
     talepleriYenile();

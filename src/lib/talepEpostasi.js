@@ -19,16 +19,16 @@ function zamanMetni(tarih = new Date()) {
   });
 }
 
-export function talepEpostasiOlustur({ acil, ad, alan, sehir, panelAdresi }) {
+export function talepEpostasiOlustur({ acil, ad, alan, panelAdresi }) {
   const zaman = zamanMetni();
 
   const konu = acil
-    ? `[ACİL] ${alan} · ${sehir}: yanıt bekleniyor`
-    : `Yeni talep: ${alan} · ${sehir}`;
+    ? `[ACİL] ${alan}: yanıt bekleniyor`
+    : `Yeni talep: ${alan}`;
 
   const baslik = acil ? "Acil bir görüşme talebi sizi bekliyor" : "Yeni bir görüşme talebi açıldı";
   const giris = acil
-    ? "Hukukim'de çalışma alanınıza ve bölgenize uygun <strong>ACİL</strong> bir görüşme talebi açıldı. Müvekkil şu an yanıt beklemektedir; <strong>en kısa sürede dönüş yapmanız gerekmektedir.</strong>"
+    ? "Hukukim'de çalışma alanınıza uygun <strong>ACİL</strong> bir görüşme talebi açıldı. Müvekkil şu an yanıt beklemektedir; <strong>en kısa sürede dönüş yapmanız gerekmektedir.</strong>"
     : "Hukukim'de açık havuza yeni bir görüşme talebi düştü. Uygunsanız talebi panelden üstlenebilirsiniz.";
   const renk = acil ? "#DC2626" : "#0E7490";
   const serit = acil ? "ACİL TALEP" : "YENİ TALEP";
@@ -48,7 +48,7 @@ export function talepEpostasiOlustur({ acil, ad, alan, sehir, panelAdresi }) {
 <html lang="tr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${konu}</title></head>
 <body style="margin:0;padding:0;background:#F3F4F6;font-family:Arial,Helvetica,sans-serif;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${acil ? "ACİL talep: " : "Yeni talep: "}${alan} · ${sehir}. Panelden görüntüleyin.</div>
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${acil ? "ACİL talep: " : "Yeni talep: "}${alan}. Panelden görüntüleyin.</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F4F6;padding:24px 12px;">
     <tr><td align="center">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #E5E7EB;">
@@ -65,7 +65,6 @@ export function talepEpostasiOlustur({ acil, ad, alan, sehir, panelAdresi }) {
         <tr><td style="padding:16px 32px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E5E7EB;border-radius:8px;">
             <tr><td style="padding:10px 14px;font-size:13px;color:#6B7280;border-bottom:1px solid #F3F4F6;width:38%;">Hukuk alanı</td><td style="padding:10px 14px;font-size:14px;font-weight:600;color:#111827;border-bottom:1px solid #F3F4F6;">${alan}</td></tr>
-            <tr><td style="padding:10px 14px;font-size:13px;color:#6B7280;border-bottom:1px solid #F3F4F6;">Şehir</td><td style="padding:10px 14px;font-size:14px;font-weight:600;color:#111827;border-bottom:1px solid #F3F4F6;">${sehir}</td></tr>
             <tr><td style="padding:10px 14px;font-size:13px;color:#6B7280;border-bottom:1px solid #F3F4F6;">Talep zamanı</td><td style="padding:10px 14px;font-size:14px;color:#111827;border-bottom:1px solid #F3F4F6;">${zaman}</td></tr>
             <tr><td style="padding:10px 14px;font-size:13px;color:#6B7280;">Öncelik</td><td style="padding:10px 14px;">${oncelikHucresi}</td></tr>
           </table>
@@ -96,7 +95,6 @@ export function talepEpostasiOlustur({ acil, ad, alan, sehir, panelAdresi }) {
       : "Hukukim'de açık havuza yeni bir görüşme talebi düştü. Uygunsanız talebi panelden üstlenebilirsiniz.",
     "",
     `Hukuk alanı : ${alan}`,
-    `Şehir       : ${sehir}`,
     `Talep zamanı: ${zaman}`,
     `Öncelik     : ${acil ? "ACİL" : "Normal"}`,
     "",

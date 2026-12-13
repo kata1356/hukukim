@@ -17,13 +17,13 @@ import TelefonDogrulama from "./TelefonDogrulama";
 import { SMS_DOGRULAMA } from "@/lib/smsAyar";
 import { googleTalepDonusumu } from "@/lib/googleEtiketi";
 
-export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat, onBasarili, baslangicAlan = "" }) {
+export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat, onBasarili, baslangicAlan = "", oncekiTalep = null }) {
   const [form, setForm] = useState({
-    sehir: muvekkilProfil.sehir ?? "",
+    sehir: oncekiTalep?.hedef_sehir ?? muvekkilProfil.sehir ?? "",
     telefon: muvekkilProfil.telefon ?? "",
     uzmanlikAlani: baslangicAlan,
-    konu: "",
-    aciklama: "",
+    konu: oncekiTalep?.konu ?? "",
+    aciklama: oncekiTalep?.aciklama ?? "",
     gorusmeSekli: "goruntulu",
     paketDakika: ilkGorusmeMi ? "deneme" : GORUSME_PAKETLERI[0].dakika,
   });

@@ -8,6 +8,7 @@ import { tarihFormatla } from "@/lib/gorusmeSekli";
 import { avukatPayiHesapla } from "@/lib/odemeYardimci";
 import { useAvukatProfili } from "@/lib/useAvukatProfili";
 import { useAvukatTalepleri } from "@/lib/useAvukatTalepleri";
+import CevapBekleyenUyari from "@/components/CevapBekleyenUyari";
 import AvukatShell from "@/components/AvukatShell";
 import Spinner from "@/components/Spinner";
 import DurumRozeti from "@/components/DurumRozeti";
@@ -99,6 +100,7 @@ export default function AvukatPanel() {
       baslik={`${selamla()}, ${ilkAd}`}
       aciklama="Bugün seni bekleyen işler ve genel durumun."
     >
+      {profil.dogrulanmis && <CevapBekleyenUyari sayi={acikTalepler.length + bekleyenler.length} />}
       {!profil.dogrulanmis && <DogrulamaDurumKarti profil={profil} />}
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">

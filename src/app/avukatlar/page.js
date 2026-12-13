@@ -18,9 +18,26 @@ export default function Avukatlar() {
   const [seciliSehir, setSeciliSehir] = useState("");
   const [seciliUzmanlik, setSeciliUzmanlik] = useState("");
   const [girisYapildi, setGirisYapildi] = useState(false);
+  // ?tekrar=<talepId>: talebi üstlenen avukat çıkmayan müvekkil buraya yönlendirilir. Aynı alandaki avukatlar listelenir
+  // ve seçilen avukata talep, ilk yazılan metinle yeniden gönderilir. Talep otomatik olarak başka avukata atanmaz.
+  const [tekrarId, setTekrarId] = useState(null);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setGirisYapildi(!!data?.user));
+  }, []);
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("tekrar");
+    if (!id) return;
+    supabase
+      .from("randevu_talepleri")
+      .select("hedef_uzmanlik_alani")
+      .eq("id", id)
+      .maybeSingle()
+      .then(({ data }) => {
+        setTekrarId(id);
+        if (data?.hedef_uzmanlik_alani) setSeciliUzmanlik(data.hedef_uzmanlik_alani);
+      });
   }, []);
 
   useEffect(() => {
@@ -201,7 +218,7 @@ export default function Avukatlar() {
                 <Link
                   href={
                     girisYapildi
-                      ? `/muvekkil/panel?yeni=1${
+                      ? `/muvekkil/panel?yeni=1${tekrarId ? `&tekrar=${tekrarId}` : ""}${
                           avukat.uzmanlik_alanlari?.[0]
                             ? `&alan=${encodeURIComponent(avukat.uzmanlik_alanlari[0])}`
                             : ""

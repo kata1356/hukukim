@@ -85,6 +85,7 @@ export default function MuvekkilPanel() {
   // /avukatlar sayfasındaki "Randevu Talebi Gönder" butonu ?yeni=1&alan=... ile gelir: talep formu açık başlar.
   const [genelTalepAcik, setGenelTalepAcik] = useState(false);
   const [baslangicAlan, setBaslangicAlan] = useState("");
+  const [oncekiTalep, setOncekiTalep] = useState(null);
   const [basariMesaji, setBasariMesaji] = useState(() => {
     if (typeof window === "undefined") return null;
     const sonuc = new URLSearchParams(window.location.search).get("odeme");
@@ -220,8 +221,27 @@ export default function MuvekkilPanel() {
   useEffect(() => {
     const parametreler = new URLSearchParams(window.location.search);
     if (parametreler.get("yeni") === "1") {
-      setBaslangicAlan(parametreler.get("alan") ?? "");
-      setGenelTalepAcik(true);
+      const tekrarId = parametreler.get("tekrar");
+      if (tekrarId) {
+        // Önceki talebin metni korunur: müvekkil yeni avukata aynı talebi tekrar yazmadan gönderir.
+        supabase
+          .from("randevu_talepleri")
+          .select("konu, aciklama, hedef_sehir, hedef_uzmanlik_alani")
+          .eq("id", tekrarId)
+          .maybeSingle()
+          .then(({ data }) => {
+            if (data) {
+              setOncekiTalep(data);
+              setBaslangicAlan(data.hedef_uzmanlik_alani ?? parametreler.get("alan") ?? "");
+            } else {
+              setBaslangicAlan(parametreler.get("alan") ?? "");
+            }
+            setGenelTalepAcik(true);
+          });
+      } else {
+        setBaslangicAlan(parametreler.get("alan") ?? "");
+        setGenelTalepAcik(true);
+      }
     }
   }, []);
 
@@ -685,8 +705,10 @@ export default function MuvekkilPanel() {
             muvekkilProfil={profil}
             ilkGorusmeMi={ilkGorusmeMi}
             baslangicAlan={baslangicAlan}
+            oncekiTalep={oncekiTalep}
             onKapat={() => {
               setGenelTalepAcik(false);
+              setOncekiTalep(null);
               setBaslangicAlan("");
             }}
             onBasarili={genelTalepBasarili}
