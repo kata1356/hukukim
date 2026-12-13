@@ -3,7 +3,6 @@
 export const YENI_REHBERLER_2 = [
   {
     slug: "kira-artis-orani-nasil-hesaplanir",
-    taslak: true,
     baslik: "Kira Artış Oranı Nasıl Hesaplanır?",
     ozet: "Ev sahibi kirayı ne kadar artırabilir? TÜFE 12 aylık ortalama değişim oranı, yenileme ayı, 5 yıldan uzun sözleşmeler ve fazla artışa itiraz yolları.",
     alan: "Kira Hukuku",
@@ -75,7 +74,6 @@ export const YENI_REHBERLER_2 = [
   },
   {
     slug: "isten-cikarildim-ne-yapmaliyim-haklarim",
-    taslak: true,
     baslik: "İşten Çıkarıldım, Haklarım Neler? Adım Adım Rehber",
     ozet: "İşten çıkarılınca neler alınır? İhbar süresi, kıdem ve ihbar tazminatı, yıllık izin ücreti, işe iade davası ve arabuluculuk süreleri.",
     alan: "İş Hukuku",
@@ -148,7 +146,6 @@ export const YENI_REHBERLER_2 = [
   },
   {
     slug: "kidem-tazminati-nasil-hesaplanir",
-    taslak: true,
     baslik: "Kıdem Tazminatı Nasıl Hesaplanır?",
     ozet: "Kıdem tazminatına kimler hak kazanır, nasıl hesaplanır? Giydirilmiş ücret, tavan, damga vergisi ve faiz. Hesaplama aracına bağlantı.",
     alan: "İş Hukuku",
@@ -230,7 +227,6 @@ export const YENI_REHBERLER_2 = [
   },
   {
     slug: "maas-odenmiyor-ne-yapabilirim",
-    taslak: true,
     baslik: "Maaşım Geç Yatıyor veya Hiç Yatmıyor, Ne Yapabilirim?",
     ozet: "Maaş ödenmediğinde işçinin hakları: ihtar, çalışmaktan kaçınma, haklı fesih ve kıdem tazminatı, arabuluculuk ve alacak davası.",
     alan: "İş Hukuku",
@@ -299,7 +295,6 @@ export const YENI_REHBERLER_2 = [
   },
   {
     slug: "issizlik-maasi-kimler-alabilir",
-    taslak: true,
     baslik: "İşsizlik Maaşı Kimler Alabilir? Şartlar ve Başvuru",
     ozet: "İşsizlik ödeneği şartları, prim gün sayısı, ödenek süresi, başvuru süresi ve kimlerin alamayacağı. Hesaplama aracına bağlantı.",
     alan: "İş Hukuku",
@@ -364,7 +359,6 @@ export const YENI_REHBERLER_2 = [
   },
   {
     slug: "anlasmali-bosanma-nasil-yapilir",
-    taslak: true,
     baslik: "Anlaşmalı Boşanma Nasıl Yapılır? Şartlar, Protokol ve Süreç",
     ozet: "Anlaşmalı boşanmanın şartları, protokolde neler yazılır, hangi mahkemeye başvurulur, duruşmada neler olur ve gerekli belgeler.",
     alan: "Aile Hukuku",
@@ -439,7 +433,6 @@ export const YENI_REHBERLER_2 = [
   },
   {
     slug: "cekismeli-bosanma-sureci-nasil-isler",
-    taslak: true,
     baslik: "Çekişmeli Boşanma Süreci Nasıl İşler?",
     ozet: "Çekişmeli boşanma sebepleri, dava aşamaları, tedbir nafakası, kusur, tazminat, velayet ve mal rejimi. Şiddet halinde neler yapılır?",
     alan: "Aile Hukuku",
@@ -518,7 +511,6 @@ export const YENI_REHBERLER_2 = [
   },
   {
     slug: "nafaka-turleri-ve-nafaka-davasi",
-    taslak: true,
     baslik: "Nafaka Türleri ve Nafaka Davası",
     ozet: "Tedbir, iştirak, yoksulluk ve yardım nafakası arasındaki farklar. Nafaka davası nasıl açılır, nasıl artırılır ya da kaldırılır, ödenmezse ne olur?",
     alan: "Aile Hukuku",
@@ -587,7 +579,6 @@ export const YENI_REHBERLER_2 = [
   },
   {
     slug: "odeme-emri-geldi-ne-yapmali",
-    taslak: true,
     baslik: "Ödeme Emri Geldi, Ne Yapmalıyım?",
     ozet: "İcradan ödeme emri tebliği alınca neler yapılır? 7 günlük itiraz süresi, borcu ödeme, itiraz etme, kambiyo senedi ve kira takipleri.",
     alan: "İcra Hukuku",
@@ -654,7 +645,6 @@ export const YENI_REHBERLER_2 = [
   },
   {
     slug: "maas-haczi-ne-kadari-kesilebilir",
-    taslak: true,
     baslik: "Maaş Haczi: Ne Kadarı Kesilebilir?",
     ozet: "Maaşa haciz konulduğunda ne kadarı kesilir? Haczedilemeyen kısım, haciz yazısı, şikâyet yolları, nafaka borcu ve yapılması gerekenler.",
     alan: "İcra Hukuku",

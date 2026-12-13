@@ -7,7 +7,6 @@ import { EK_BOLUMLER } from "./rehberlerEk";
 const ILK_IKI = [
   {
     slug: "kiraci-evi-bosaltmiyor-ne-yapmali",
-    taslak: true,
     baslik: "Kiracı Evi Boşaltmıyor, Ne Yapmalıyım?",
     ozet: "Kiracı evi boşaltmadığında ev sahibinin izleyebileceği yollar: ihtar, tahliye taahhütnamesi, tahliye davası ve icra yoluyla tahliye. Adım adım rehber.",
     alan: "Kira Hukuku",
@@ -115,7 +114,6 @@ const ILK_IKI = [
   },
   {
     slug: "ev-sahibi-depozitoyu-geri-vermiyor",
-    taslak: true,
     baslik: "Ev Sahibi Depozitoyu Geri Vermiyor: Ne Yapabilirsin?",
     ozet: "Ev sahibi depozitoyu iade etmediğinde izleyebileceğin yollar: yazılı talep, ihtar, icra takibi ve dava. Depozitodan hangi kesintiler yapılabilir?",
     alan: "Kira Hukuku",
