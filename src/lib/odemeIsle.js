@@ -52,13 +52,13 @@ export async function odemeyiIsle(token) {
 
   // iyzico sorguya cevap vermediyse ya da ödeme henüz sonuçlanmadıysa hiçbir şeyi değiştirme.
   if (!sorgu.istekBasarili) {
-    console.error("iyzico ödeme sorgusu belirsiz:", merchantOid, `kod ${sorgu.hataKodu ?? "-"}`, sorgu.hataMesaji ?? "-");
+    console.error("iyzico ödeme sorgusu belirsiz (adım: sonuc_sorgusu):", merchantOid, `kod ${sorgu.hataKodu ?? "-"}`, sorgu.hataMesaji ?? "-");
     return { ...temel, durum: "belirsiz" };
   }
 
   let basarili = sorgu.basarili;
   let basarisizNedeni = basarili ? null : `kod ${sorgu.hataKodu ?? "-"}: ${sorgu.hataMesaji ?? "Ödeme tamamlanmadı."}`.slice(0, 250);
-  if (!basarili) console.error("iyzico ödeme başarısız:", merchantOid, `kod ${sorgu.hataKodu ?? "-"}`, sorgu.hataMesaji ?? "-");
+  if (!basarili) console.error("iyzico ödeme başarısız (adım: sonuc_sorgusu):", merchantOid, `kod ${sorgu.hataKodu ?? "-"}`, sorgu.hataMesaji ?? "-");
 
   // Tahsil edilen tutar kaydımızla uyuşmuyorsa ödemeyi kabul etme, parayı geri ver.
   if (basarili && Math.abs(sorgu.odenenTutar - Number(kayit.tutar)) > 0.009) {

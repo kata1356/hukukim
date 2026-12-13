@@ -36,20 +36,27 @@ export async function talebiHavuzaDondur({ talepId, avukatId = null, neden }) {
   const eskiAvukatId = talep.avukat_id;
 
   // Atomik: arada görüşme başladıysa ya da durum değiştiyse hiçbir şey yapılmaz.
-  const { data: guncellenen, error } = await supabaseAdmin
-    .from("randevu_talepleri")
-    .update({
-      durum: "bekliyor",
-      avukat_id: null,
-      kabul_zamani: null,
-      havuza_donus_zamani: new Date().toISOString(),
-    })
-    .eq("id", talepId)
-    .eq("durum", "kabul")
-    .eq("avukat_id", eskiAvukatId)
-    .is("gorusme_baslangic_zamani", null)
-    .select("id")
-    .maybeSingle();
+  // iptal_sebebi: son bırakma "avukat_birakti" olarak işaretlenir (sütun yoksa bu alan atlanır).
+  const birakma = {
+    durum: "bekliyor",
+    avukat_id: null,
+    kabul_zamani: null,
+    havuza_donus_zamani: new Date().toISOString(),
+  };
+  const guncelle = (alanlar) =>
+    supabaseAdmin
+      .from("randevu_talepleri")
+      .update(alanlar)
+      .eq("id", talepId)
+      .eq("durum", "kabul")
+      .eq("avukat_id", eskiAvukatId)
+      .is("gorusme_baslangic_zamani", null)
+      .select("id")
+      .maybeSingle();
+  let { data: guncellenen, error } = await guncelle({ ...birakma, iptal_sebebi: "avukat_birakti" });
+  if (error && /iptal_sebebi|randevu_iptal_sebebi_check/.test(error.message ?? "")) {
+    ({ data: guncellenen, error } = await guncelle(birakma));
+  }
 
   if (error) {
     console.error("Talep havuza döndürülemedi:", error);

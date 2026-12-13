@@ -175,6 +175,7 @@ export async function POST(request) {
         `Oluşturulma: ${new Date(yeniTalep.created_at).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "medium", timeStyle: "short" })}`,
       ],
       link: `/admin/talepler/${yeniTalep.id}`,
+      sadeceOzelAdres: true,
     })
   );
 

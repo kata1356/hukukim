@@ -22,8 +22,10 @@ async function alicilar(yonetici) {
 // Yöneticiye anında e-posta + panel zili bildirimi gönderir.
 // tekrarDakika verilirse aynı (tip, kullanıcı) için bu süre içinde ikinci kez gönderilmez.
 // Hata olursa akışı bozmamak için hiçbir şey fırlatmaz.
-export async function adminBildir({ tip, kullaniciId = null, baslik, satirlar = [], link = "/admin", tekrarDakika = 0 }) {
+// sadeceOzelAdres: true ise yalnızca ADMIN_BILDIRIM_EPOSTA tanımlıyken çalışır; tanımlı değilse hiçbir şey gönderilmez (hata da vermez).
+export async function adminBildir({ tip, kullaniciId = null, baslik, satirlar = [], link = "/admin", tekrarDakika = 0, sadeceOzelAdres = false }) {
   try {
+    if (sadeceOzelAdres && !process.env.ADMIN_BILDIRIM_EPOSTA?.trim()) return;
     if (tekrarDakika > 0 && kullaniciId) {
       const esik = new Date(Date.now() - tekrarDakika * 60 * 1000).toISOString();
       const { data: onceki } = await supabaseAdmin

@@ -124,6 +124,22 @@ export default function AdminHuni() {
             )}
           </section>
 
+          <section className="mt-8">
+            <h2 className="text-base font-bold text-white">İptal sebebine göre (son 30 gün, iptal ve reddedilen {veri.iptalToplam})</h2>
+            {veri.sutunlar?.iptal ? (
+              <ul className="mt-3 divide-y divide-white/5 rounded-xl border border-white/10">
+                {veri.iptalKirilimi.map((s) => (
+                  <li key={s.sebep} className="flex justify-between px-4 py-2.5 text-sm text-white/80">
+                    <span>{s.sebep.replaceAll("_", " ")}</span>
+                    <span className="font-semibold text-white">{s.sayi}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-amber-200">İptal sebebi sütunu yok: supabase-iptal-sebebi.sql çalıştırılmamış.</p>
+            )}
+          </section>
+
           <section className="mt-2">
             {veri.sutunlar?.kaynak ? (
               <Tablo baslik="Kaynağa göre (son 30 gün)" satirlar={veri.kaynakKirilimi} ilkSutun="Kaynak" />

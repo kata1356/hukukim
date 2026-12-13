@@ -118,7 +118,7 @@ export async function iyzicoOdemeBaslat({
     const ayrinti = `${IYZICO_CANLI ? "canlı" : "sandbox"} ortam, kod ${sonuc.errorCode ?? "-"}, anahtar uzunluğu ${
       (process.env.IYZICO_API_KEY ?? "").length
     }/${(process.env.IYZICO_SECRET_KEY ?? "").length}`;
-    console.error("iyzico ödeme formu başlatılamadı:", siparisNo, `kod ${sonuc.errorCode ?? "-"}`, sonuc.errorMessage, ayrinti);
+    console.error("iyzico ödeme formu başlatılamadı (adım: baslatma):", siparisNo, `kod ${sonuc.errorCode ?? "-"}`, sonuc.errorMessage, ayrinti);
     // Hata kodu ve mesajı (kişisel veri ve kart bilgisi içermez) ödeme kaydına yazılır; kayıt "basladi"da takılı kalmasın.
     try {
       await supabaseAdmin

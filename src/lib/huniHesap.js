@@ -58,7 +58,7 @@ export function medyan(sayilar) {
 }
 
 // simdi: test edilebilirlik için dışarıdan verilir.
-export function huniHesapla({ talepler, goruntulemeIdleri, avukatAdlari = {}, simdi = new Date(), gunSayisi = 14, haftaSayisi = 8, alanGunu = 30, sutunlar = { zaman: false, kaynak: false } }) {
+export function huniHesapla({ talepler, goruntulemeIdleri, avukatAdlari = {}, simdi = new Date(), gunSayisi = 14, haftaSayisi = 8, alanGunu = 30, sutunlar = { zaman: false, kaynak: false, iptal: false } }) {
   const goruntulenen = new Set(goruntulemeIdleri);
   const bugun = istanbulGunu(simdi);
 
@@ -119,11 +119,20 @@ export function huniHesapla({ talepler, goruntulemeIdleri, avukatAdlari = {}, si
   const kaynaklar = [...new Set(sonDonem.map(kaynakAdi))].sort();
   const kaynakKirilimi = kaynaklar.map((ad) => ({ alan: ad, ...adimlar(sonDonem.filter((t) => kaynakAdi(t) === ad), goruntulenen) }));
 
+  // İptal sebebine göre kırılım (supabase-iptal-sebebi.sql): iptal ve reddedilen talepler, son 30 gün.
+  const SEBEPLER = ["sure_doldu", "odeme_tamamlanmadi", "avukat_reddetti", "avukat_birakti", "musteri_iptal", "manuel"];
+  const iptalEdilenler = sonDonem.filter((t) => t.durum === "iptal" || t.durum === "red");
+  const iptalKirilimi = [...SEBEPLER, "belirtilmemiş"]
+    .map((s) => ({ sebep: s, sayi: iptalEdilenler.filter((t) => (t.iptal_sebebi ?? "belirtilmemiş") === s).length }))
+    .filter((x) => x.sayi > 0 || x.sebep !== "belirtilmemiş");
+
   return {
     gunluk,
     haftalik,
     alanKirilimi,
     kaynakKirilimi,
+    iptalKirilimi,
+    iptalToplam: iptalEdilenler.length,
     genelMedyanDakika: genelMedyan,
     medyanOdemeDakika: medyan(odemeSureleri),
     medyanTamamlanmaDakika: medyan(tamamlanmaSureleri),
