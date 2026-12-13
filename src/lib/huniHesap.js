@@ -58,7 +58,7 @@ export function medyan(sayilar) {
 }
 
 // simdi: test edilebilirlik için dışarıdan verilir.
-export function huniHesapla({ talepler, goruntulemeIdleri, avukatAdlari = {}, simdi = new Date(), gunSayisi = 14, haftaSayisi = 8, alanGunu = 30 }) {
+export function huniHesapla({ talepler, goruntulemeIdleri, avukatAdlari = {}, simdi = new Date(), gunSayisi = 14, haftaSayisi = 8, alanGunu = 30, sutunlar = { zaman: false, kaynak: false } }) {
   const goruntulenen = new Set(goruntulemeIdleri);
   const bugun = istanbulGunu(simdi);
 
@@ -109,5 +109,29 @@ export function huniHesapla({ talepler, goruntulemeIdleri, avukatAdlari = {}, si
   ).length;
   const cevapsizIptal = sonDonem.filter((t) => t.durum === "iptal" && !t.avukat_id && !t.kabul_zamani && ["odendi", "muaf"].includes(t.odeme_durumu)).length;
 
-  return { gunluk, haftalik, alanKirilimi, genelMedyanDakika: genelMedyan, avukatBazinda, ikiSaatiGecenBekleyen, cevapsizIptal };
+  // Yeni sütunlardan (supabase-huni-takip.sql): ödeme süresi ve görüşmenin tamamlanma süresi (dakika).
+  const fark = (bas, bit) => (new Date(bit) - new Date(bas)) / 60000;
+  const odemeSureleri = sonDonem.filter((t) => t.odeme_zamani).map((t) => fark(t.created_at, t.odeme_zamani)).filter((d) => d >= 0);
+  const tamamlanmaSureleri = sonDonem.filter((t) => t.tamamlanma_zamani && t.kabul_zamani).map((t) => fark(t.kabul_zamani, t.tamamlanma_zamani)).filter((d) => d >= 0);
+
+  // Kaynak kırılımı (supabase-talep-kaynak.sql): utm_source ve Google Ads tıklaması var/yok. Bilinmeyenler "bilinmiyor".
+  const kaynakAdi = (t) => (t.gclid_var ? "Google Ads (gclid)" : t.utm_source ? String(t.utm_source) : "bilinmiyor");
+  const kaynaklar = [...new Set(sonDonem.map(kaynakAdi))].sort();
+  const kaynakKirilimi = kaynaklar.map((ad) => ({ alan: ad, ...adimlar(sonDonem.filter((t) => kaynakAdi(t) === ad), goruntulenen) }));
+
+  return {
+    gunluk,
+    haftalik,
+    alanKirilimi,
+    kaynakKirilimi,
+    genelMedyanDakika: genelMedyan,
+    medyanOdemeDakika: medyan(odemeSureleri),
+    medyanTamamlanmaDakika: medyan(tamamlanmaSureleri),
+    odemeZamaniKayitli: sonDonem.filter((t) => t.odeme_zamani).length,
+    tamamlanmaZamaniKayitli: sonDonem.filter((t) => t.tamamlanma_zamani).length,
+    sutunlar,
+    avukatBazinda,
+    ikiSaatiGecenBekleyen,
+    cevapsizIptal,
+  };
 }

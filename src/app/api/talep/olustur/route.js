@@ -44,7 +44,7 @@ export async function POST(request) {
   if (EPOSTA_DOGRULAMA && !epostaDogrulandiMi(kullanici)) {
     return NextResponse.json({ hata: "Talep açmak için önce e-posta adresini doğrulamalısın.", kod: "eposta_dogrulama" }, { status: 403 });
   }
-  const { hedefSehir, hedefUzmanlikAlani, konu, aciklama, gorusmeSekli, paketDakika, acil, telefon } =
+  const { hedefSehir, hedefUzmanlikAlani, konu, aciklama, gorusmeSekli, paketDakika, acil, telefon, kaynak } =
     await request.json();
 
   const denemeMi = paketDakika === "deneme";
@@ -119,9 +119,16 @@ export async function POST(request) {
     }
   }
 
-  const { data: yeniTalep, error: eklemeHatasi } = await supabaseAdmin
-    .from("randevu_talepleri")
-    .insert({
+  // Talep kaynağı (kişisel veri içermez): istemciden gelen utm etiketleri ve Google Ads tıklaması var/yok.
+  const temizEtiket = (d) => (typeof d === "string" ? d.replace(/[^\p{L}\p{N}_.\- ]/gu, "").slice(0, 80) || null : null);
+  const kaynakBilgisi = {
+    utm_source: temizEtiket(kaynak?.utm_source),
+    utm_medium: temizEtiket(kaynak?.utm_medium),
+    utm_campaign: temizEtiket(kaynak?.utm_campaign),
+    gclid_var: kaynak?.gclid_var === true,
+  };
+
+  const talepKaydi = {
       muvekkil_id: kullanici.id,
       avukat_id: null,
       tur: "genel",
@@ -137,9 +144,18 @@ export async function POST(request) {
       paket_tutari: paket.tutar,
       odeme_tutari: paket.tutar,
       odeme_durumu: denemeMi ? "muaf" : "gerekli",
-    })
+  };
+
+  let { data: yeniTalep, error: eklemeHatasi } = await supabaseAdmin
+    .from("randevu_talepleri")
+    .insert({ ...talepKaydi, ...kaynakBilgisi })
     .select()
     .single();
+
+  // Kaynak sütunları henüz yoksa (supabase-talep-kaynak.sql çalıştırılmadıysa) talep kaynaksız oluşturulur.
+  if (eklemeHatasi && /utm_|gclid_var/.test(eklemeHatasi.message ?? "")) {
+    ({ data: yeniTalep, error: eklemeHatasi } = await supabaseAdmin.from("randevu_talepleri").insert(talepKaydi).select().single());
+  }
 
   if (eklemeHatasi || !yeniTalep) {
     if (denemeMi) await denemeHakkiniGeriVer(supabaseAdmin, kullanici.id);

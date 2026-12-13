@@ -4,7 +4,15 @@ import { yoneticiIstegi } from "@/lib/adminYetki";
 import { huniHesapla } from "@/lib/huniHesap";
 
 // Admin huni ekranı verisi. Yalnızca yöneticiler görebilir. Müvekkil adı, telefonu ve sorun metni SELECT'e dahil edilmez.
-const ALANLAR = "id, created_at, tur, acil, durum, odeme_durumu, hedef_uzmanlik_alani, avukat_id, kabul_zamani, havuza_donus_zamani";
+const TEMEL_ALANLAR = "id, created_at, tur, acil, durum, odeme_durumu, hedef_uzmanlik_alani, avukat_id, kabul_zamani, havuza_donus_zamani";
+const ZAMAN_ALANLARI = "odeme_zamani, ret_zamani, tamamlanma_zamani"; // supabase-huni-takip.sql
+const KAYNAK_ALANLARI = "utm_source, utm_medium, utm_campaign, gclid_var"; // supabase-talep-kaynak.sql
+
+// Bir sütun grubunun veritabanında olup olmadığını yoklar (SQL dosyaları çalıştırılmadıysa sütunlar yoktur).
+async function sutunVarMi(sutunlar) {
+  const { error } = await supabaseAdmin.from("randevu_talepleri").select(sutunlar).limit(1);
+  return !error;
+}
 const GUN = 60;
 
 async function tumSatirlar(sorguFabrikasi) {
@@ -24,6 +32,8 @@ export async function GET(request) {
 
   const baslangic = new Date(Date.now() - GUN * 86400000).toISOString();
   try {
+    const sutunlar = { zaman: await sutunVarMi(ZAMAN_ALANLARI), kaynak: await sutunVarMi(KAYNAK_ALANLARI) };
+    const ALANLAR = [TEMEL_ALANLAR, sutunlar.zaman ? ZAMAN_ALANLARI : null, sutunlar.kaynak ? KAYNAK_ALANLARI : null].filter(Boolean).join(", ");
     const talepler = await tumSatirlar(() =>
       supabaseAdmin.from("randevu_talepleri").select(ALANLAR).gte("created_at", baslangic).order("created_at", { ascending: false })
     );
@@ -37,6 +47,7 @@ export async function GET(request) {
       talepler,
       goruntulemeIdleri: olaylar.map((o) => o.randevu_talep_id),
       avukatAdlari,
+      sutunlar,
     });
     return NextResponse.json(sonuc);
   } catch (hata) {

@@ -15,6 +15,7 @@ import TelefonDogrulama from "./TelefonDogrulama";
 import { SMS_DOGRULAMA, EPOSTA_DOGRULAMA } from "@/lib/smsAyar";
 import EpostaDogrulama from "./EpostaDogrulama";
 import { googleTalepDonusumu } from "@/lib/googleEtiketi";
+import { talepKaynagiGetir } from "@/lib/kayitKaynagi";
 
 export default function AcilTalepFormu({ muvekkilProfil, ilkGorusmeMi, onBasarili }) {
   const [form, setForm] = useState({
@@ -65,6 +66,7 @@ export default function AcilTalepFormu({ muvekkilProfil, ilkGorusmeMi, onBasaril
         aciklama: form.aciklama,
         gorusmeSekli: "goruntulu",
         paketDakika: form.paketDakika,
+        kaynak: talepKaynagiGetir(),
         acil: true,
       }),
     });

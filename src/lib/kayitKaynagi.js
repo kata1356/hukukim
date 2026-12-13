@@ -13,6 +13,12 @@ export function kaynagiYakala() {
       if (deger) yeni[alan] = deger.slice(0, 100);
     }
     if (params.get("fbclid")) yeni.utm_source = yeni.utm_source ?? "facebook";
+    // Google Ads tıklaması (otomatik etiketleme): yalnızca "var" bilgisi saklanır, tıklama kimliğinin kendisi saklanmaz.
+    if (params.get("gclid") || params.get("gbraid") || params.get("wbraid")) {
+      yeni.gclid_var = "1";
+      yeni.utm_source = yeni.utm_source ?? "google";
+      yeni.utm_medium = yeni.utm_medium ?? "cpc";
+    }
     if (Object.keys(yeni).length === 0) return;
 
     const mevcut = JSON.parse(window.localStorage.getItem(ANAHTAR) ?? "null");
@@ -31,6 +37,17 @@ export function kayitKaynagiGetir() {
   } catch {
     return {};
   }
+}
+
+// Talep oluştururken gönderilecek kaynak bilgisi (kişisel veri içermez): utm etiketleri ve Google Ads tıklaması var/yok.
+export function talepKaynagiGetir() {
+  const k = kayitKaynagiGetir();
+  return {
+    utm_source: k.utm_source ?? null,
+    utm_medium: k.utm_medium ?? null,
+    utm_campaign: k.utm_campaign ?? null,
+    gclid_var: k.gclid_var === "1",
+  };
 }
 
 export const KAYNAK_SECENEKLERI = [

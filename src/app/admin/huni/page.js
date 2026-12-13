@@ -102,6 +102,37 @@ export default function AdminHuni() {
           <Tablo baslik="Hukuk alanına göre (son 30 gün)" satirlar={veri.alanKirilimi} ilkSutun="Alan" />
 
           <section className="mt-8">
+            <h2 className="text-base font-bold text-white">Yeni zaman kayıtları (son 30 gün)</h2>
+            {veri.sutunlar?.zaman ? (
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+                  <p className="text-xs text-white/50">Ortanca talep → ödeme süresi</p>
+                  <p className="mt-1 text-2xl font-extrabold text-white">{dakikaYaz(veri.medyanOdemeDakika)}</p>
+                  <p className="mt-1 text-xs text-white/40">{veri.odemeZamaniKayitli} kayıt</p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+                  <p className="text-xs text-white/50">Ortanca kabul → tamamlanma süresi</p>
+                  <p className="mt-1 text-2xl font-extrabold text-white">{dakikaYaz(veri.medyanTamamlanmaDakika)}</p>
+                  <p className="mt-1 text-xs text-white/40">{veri.tamamlanmaZamaniKayitli} kayıt</p>
+                </div>
+                <div className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm text-emerald-100">
+                  Sütunlar aktif: odeme_zamani, ret_zamani, tamamlanma_zamani okunuyor. Kayıtlar yalnızca SQL çalıştırıldıktan sonraki talepler için dolar.
+                </div>
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-amber-200">Zaman sütunları henüz yok: supabase-huni-takip.sql çalıştırılmamış.</p>
+            )}
+          </section>
+
+          <section className="mt-2">
+            {veri.sutunlar?.kaynak ? (
+              <Tablo baslik="Kaynağa göre (son 30 gün)" satirlar={veri.kaynakKirilimi} ilkSutun="Kaynak" />
+            ) : (
+              <p className="mt-6 text-sm text-amber-200">Kaynak sütunları henüz yok: supabase-talep-kaynak.sql çalıştırılmamış.</p>
+            )}
+          </section>
+
+          <section className="mt-8">
             <h2 className="text-base font-bold text-white">Avukat bazında ortanca ilk cevap süresi (son 30 gün)</h2>
             {veri.avukatBazinda.length === 0 ? (
               <p className="mt-2 text-sm text-white/40">Henüz üstlenilen talep yok.</p>

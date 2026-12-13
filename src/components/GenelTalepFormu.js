@@ -17,6 +17,7 @@ import TelefonDogrulama from "./TelefonDogrulama";
 import { SMS_DOGRULAMA, EPOSTA_DOGRULAMA } from "@/lib/smsAyar";
 import EpostaDogrulama from "./EpostaDogrulama";
 import { googleTalepDonusumu } from "@/lib/googleEtiketi";
+import { talepKaynagiGetir } from "@/lib/kayitKaynagi";
 
 export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat, onBasarili, baslangicAlan = "", oncekiTalep = null }) {
   const [form, setForm] = useState({
@@ -69,6 +70,7 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
         aciklama: form.aciklama,
         gorusmeSekli: form.gorusmeSekli,
         paketDakika: form.paketDakika,
+        kaynak: talepKaynagiGetir(),
       }),
     });
     const sonuc = await yanit.json();
