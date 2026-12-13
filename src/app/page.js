@@ -593,6 +593,34 @@ export default async function AnaSayfa() {
           </div>
         </section>
 
+        <section className="scroll-mt-20 border-t border-gece-kenar px-6 py-14 sm:py-20">
+          <div className="mx-auto max-w-5xl text-center">
+            <h2 className="text-2xl font-bold text-white sm:text-3xl">Hesaplama Araçları ve Rehberler</h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-white/60">
+              Kira artışı, kıdem ve ihbar tazminatı, işsizlik maaşı hesapla; kira, iş, aile ve icra konularındaki rehberleri oku.
+            </p>
+            <div className="mt-8 grid gap-4 text-left sm:grid-cols-3">
+              {[
+                { href: "/araclar/kira-artis-orani-hesaplama", ad: "Kira artış oranı hesaplama", ac: "Yasal üst sınırla yeni kira bedelini bul." },
+                { href: "/araclar/kidem-ihbar-tazminati-hesaplama", ad: "Kıdem ve ihbar tazminatı", ac: "Çalışma süren ve ücretinle tazminatı hesapla." },
+                { href: "/araclar/issizlik-maasi-hesaplama", ad: "İşsizlik maaşı hesaplama", ac: "Aylık ödenek tutarını ve süresini gör." },
+              ].map((a) => (
+                <Link
+                  key={a.href}
+                  href={a.href}
+                  className="rounded-2xl border border-white/10 bg-gece-yuzey p-5 transition hover:border-turkuaz/50 hover:bg-white/5"
+                >
+                  <p className="font-bold text-white">{a.ad}</p>
+                  <p className="mt-1 text-sm text-white/60">{a.ac}</p>
+                </Link>
+              ))}
+            </div>
+            <Link href="/rehber" className="mt-6 inline-flex text-sm font-semibold text-turkuaz hover:underline">
+              Tüm hukuki rehberleri gör
+            </Link>
+          </div>
+        </section>
+
         <section id="guvenlik" className="scroll-mt-20 border-t border-gece-kenar bg-gece-yuzey/40 px-6 py-14 sm:py-20">
           <div className="mx-auto max-w-5xl text-center">
             <h2 className="text-2xl font-bold text-white sm:text-3xl">
@@ -768,6 +796,7 @@ export default async function AnaSayfa() {
               <li><Link href="/hukuk-alanlari" className="hover:text-white">Hukuk Alanları ve Hizmetler</Link></li>
               <li><Link href="/avukatlar" className="hover:text-white">Avukatlar</Link></li>
               <li><Link href="/rehber" className="hover:text-white">Hukuki Rehberler</Link></li>
+              <li><Link href="/araclar" className="hover:text-white">Hesaplama Araçları</Link></li>
               <li><Link href="/mevzuat" className="hover:text-white">Mevzuat</Link></li>
             </ul>
           </div>
