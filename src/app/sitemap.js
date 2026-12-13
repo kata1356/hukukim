@@ -1,7 +1,8 @@
 import { SITE_URL } from "@/lib/site";
 import { REHBERLER } from "@/lib/rehberler";
+import { SAYFA_TARIHI } from "@/lib/indexnow";
 
-const ROTALAR = [
+export const ROTALAR = [
   { yol: "", oncelik: 1 },
   { yol: "/avukatlar", oncelik: 0.8 },
   { yol: "/mevzuat", oncelik: 0.6 },
@@ -26,10 +27,9 @@ const ROTALAR = [
 ];
 
 export default function sitemap() {
-  const simdi = new Date();
   return ROTALAR.map(({ yol, oncelik }) => ({
     url: `${SITE_URL}${yol}`,
-    lastModified: simdi,
+    lastModified: SAYFA_TARIHI[yol] ?? SAYFA_TARIHI.varsayilan,
     changeFrequency: "weekly",
     priority: oncelik,
   }));

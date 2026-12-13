@@ -24,6 +24,8 @@ import { HUKUK_ALANLARI_KATEGORILERI } from "@/lib/hukukAlanlariKategorileri";
 import { supabase } from "@/lib/supabaseClient";
 import SssAkordeon from "@/components/SssAkordeon";
 import { SSS_LISTESI } from "@/lib/sss";
+import { SITE_URL } from "@/lib/site";
+import { SATICI_BILGILERI } from "@/lib/saticiBilgileri";
 import OneCikanAvukatlar from "@/components/OneCikanAvukatlar";
 import Logo from "@/components/Logo";
 
@@ -134,8 +136,37 @@ export default async function AnaSayfa() {
     { deger: "KVKK", etiket: "Uyumlu süreç" },
   ];
 
+  const sssIcerik = sssListesi?.length ? sssListesi : SSS_LISTESI;
+  const organizasyonVerisi = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Hukukim",
+    url: SITE_URL,
+    logo: `${SITE_URL}/logo-full.png`,
+    description:
+      "Hukukim, Türkiye'de kullanıcıları baro sicili doğrulanmış bağımsız avukatlarla online görüntülü görüşme için buluşturan bir platformdur.",
+    sameAs: ["https://www.instagram.com/hukukimtr/"],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: SATICI_BILGILERI.eposta,
+      availableLanguage: "Turkish",
+    },
+  };
+  const sssVerisi = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: sssIcerik.map((o) => ({
+      "@type": "Question",
+      name: o.soru,
+      acceptedAnswer: { "@type": "Answer", text: o.cevap },
+    })),
+  };
+
   return (
     <div className="flex min-h-full flex-1 flex-col overflow-x-hidden bg-gece text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizasyonVerisi) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(sssVerisi) }} />
       <SiteHeader />
 
       <main className="flex-1">
@@ -720,7 +751,7 @@ export default async function AnaSayfa() {
             </p>
 
             <div className="mt-10">
-              <SssAkordeon liste={sssListesi?.length ? sssListesi : SSS_LISTESI} />
+              <SssAkordeon liste={sssIcerik} />
             </div>
           </div>
         </section>

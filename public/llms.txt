@@ -1,0 +1,19 @@
+# Hukukim
+
+> Hukukim, Türkiye'de kullanıcıları baro sicili doğrulanmış bağımsız avukatlarla online görüntülü görüşme için buluşturan bir platformdur. Hukukim bir hukuk bürosu değildir ve hukuki hizmet vermez; hukuki hizmeti platformdaki bağımsız avukatlar sunar. Ödeme iyzico üzerinden alınır, görüşme tarayıcıdan yapılır. Sitedeki içerikler bilgilendirme amaçlıdır, hukuki görüş değildir.
+
+## Önemli sayfalar
+
+- [Ana sayfa](https://hukukim.com/): Hukukim'in nasıl çalıştığı, hukuk alanları ve sıkça sorulan sorular.
+- [Hukuk alanları](https://hukukim.com/hukuk-alanlari): Görüşme talebi oluşturulabilen hukuk alanlarının listesi.
+- [Kira hukuku](https://hukukim.com/hukuk-alanlari/kira): Kira, tahliye ve kira artışı konularında görüşme talebi sayfası.
+- [İş hukuku](https://hukukim.com/hukuk-alanlari/is): İşten çıkarma, tazminat ve işçi alacakları konularında görüşme talebi sayfası.
+- [Aile hukuku](https://hukukim.com/hukuk-alanlari/aile): Boşanma, velayet ve nafaka konularında görüşme talebi sayfası.
+- [İcra hukuku](https://hukukim.com/hukuk-alanlari/icra): Ödeme emri, haciz ve itiraz konularında görüşme talebi sayfası.
+- [Hesaplama araçları](https://hukukim.com/araclar): Kira artış oranı, kıdem ve ihbar tazminatı, işsizlik maaşı hesaplama araçları.
+- [Hukuki rehberler](https://hukukim.com/rehber): Sık karşılaşılan hukuki durumları anlatan bilgilendirici yazılar.
+- [Avukatlar](https://hukukim.com/avukatlar): Platformdaki doğrulanmış avukatların listesi.
+- [Acil avukat](https://hukukim.com/acil-avukat): İvedi durumlarda hızlı görüşme talebi oluşturma.
+- [Hakkımızda](https://hukukim.com/hakkimizda): Hukukim'in ne olduğu, nasıl çalıştığı, avukatların nasıl doğrulandığı ve ödemenin nasıl alındığı.
+- [İptal ve iade koşulları](https://hukukim.com/iptal-iade-kosullari): Talep iptali ve ücret iadesi kuralları.
+- [İletişim](https://hukukim.com/iletisim): İletişim bilgileri.

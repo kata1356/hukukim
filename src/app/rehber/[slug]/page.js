@@ -32,9 +32,18 @@ export default async function RehberSayfasi({ params }) {
     "@type": "Article",
     headline: rehber.baslik,
     description: rehber.ozet,
+    datePublished: "2026-12-12",
     dateModified: "2026-12-12",
     inLanguage: "tr",
-    publisher: { "@type": "Organization", name: "Hukukim", url: SITE_URL },
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}/rehber/${rehber.slug}` },
+    image: `${SITE_URL}/opengraph-image`,
+    author: { "@type": "Organization", name: "Hukukim", url: SITE_URL },
+    publisher: {
+      "@type": "Organization",
+      name: "Hukukim",
+      url: SITE_URL,
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-full.png` },
+    },
   };
 
   return (
