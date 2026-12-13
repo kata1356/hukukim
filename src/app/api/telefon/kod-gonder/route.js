@@ -13,8 +13,12 @@ import {
   telefonGecerliMi,
 } from "@/lib/telefonKodu";
 import { telefonKullanimda } from "@/lib/talepYardimci";
+import { SMS_AKTIF } from "@/lib/smsAyar";
 
 export async function POST(request) {
+  if (!SMS_AKTIF) {
+    return NextResponse.json({ hata: "SMS doğrulaması şu anda kapalı; e-posta doğrulaması kullanılıyor." }, { status: 400 });
+  }
   const kullanici = await istekKullanicisi(request);
   if (!kullanici) {
     return NextResponse.json({ hata: "Oturum geçersiz." }, { status: 401 });

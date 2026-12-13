@@ -102,7 +102,7 @@ export function huniHesapla({ talepler, goruntulemeIdleri, avukatAdlari = {}, si
     .map(([id, liste]) => ({ avukat: avukatAdlari[id] ?? "Avukat", talepSayisi: liste.length, medyanDakika: medyan(liste) }))
     .sort((a, b) => a.medyanDakika - b.medyanDakika);
 
-  // Cevapsız talepler: 2 saati geçip hâlâ bekleyen ve 15 dk içinde üstlenilmediği için iptal edilen.
+  // Cevapsız talepler: 2 saati geçip hâlâ bekleyen ve süre içinde (normal 60 dk, acil 15 dk) üstlenilmediği için iptal edilen.
   const ikiSaatOnce = new Date(simdi.getTime() - 2 * 3600000);
   const ikiSaatiGecenBekleyen = talepler.filter(
     (t) => t.durum === "bekliyor" && !t.avukat_id && ["odendi", "muaf"].includes(t.odeme_durumu) && new Date(t.created_at) < ikiSaatOnce

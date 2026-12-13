@@ -4,7 +4,8 @@ import { iyzicoOdemeBaslat, IYZICO_CANLI } from "@/lib/iyzico";
 import { IYZICO_DONUS_ADRESI } from "@/lib/site";
 import { paketHesapla, DENEME_DAKIKA } from "@/lib/odemeYardimci";
 import { ilkGorusmeMi, telefonKullanimda, denemeHakkiniAl, denemeHakkiniGeriVer } from "@/lib/talepYardimci";
-import { SMS_DOGRULAMA } from "@/lib/smsAyar";
+import { SMS_DOGRULAMA, EPOSTA_DOGRULAMA } from "@/lib/smsAyar";
+import { epostaDogrulandiMi } from "@/lib/epostaKodu";
 import { DENEME_ACIK } from "@/lib/denemeAyari";
 import { genelTalepBildir } from "@/lib/talepBildirimi";
 
@@ -38,6 +39,11 @@ export async function POST(request) {
   }
 
   const kullanici = kullaniciVerisi.user;
+
+  // SMS kapalıyken talep açmadan önce e-posta doğrulaması gerekir (Google/Apple girişi doğrulanmış sayılır).
+  if (EPOSTA_DOGRULAMA && !epostaDogrulandiMi(kullanici)) {
+    return NextResponse.json({ hata: "Talep açmak için önce e-posta adresini doğrulamalısın.", kod: "eposta_dogrulama" }, { status: 403 });
+  }
   const { hedefSehir, hedefUzmanlikAlani, konu, aciklama, gorusmeSekli, paketDakika, acil, telefon } =
     await request.json();
 

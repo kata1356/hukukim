@@ -29,7 +29,7 @@ export const SSS_LISTESI = [
   {
     soru: "Avukatla ne kadar sürede eşleşirim?",
     cevap:
-      "Bu, o an talebinizi görebilecek müsait bir avukat olup olmamasına bağlıdır. Kesin bir süre garanti edemeyiz. Talebiniz 15 dakika içinde üstlenilmezse otomatik iptal edilir ve ücretli ise ödemeniz iade edilir.",
+      "Bu, o an talebinizi görebilecek müsait bir avukat olup olmamasına bağlıdır. Kesin bir süre garanti edemeyiz. Normal talepler 60 dakika, acil talepler 15 dakika içinde üstlenilmezse otomatik iptal edilir ve ücretli ise ödemeniz iade edilir. Gece 23:00 ile sabah 08:00 arasında alınan normal taleplerde bu süre sabah 08:00 itibarıyla başlar.",
   },
   {
     soru: "İptal ve iade nasıl işliyor?",

@@ -66,7 +66,7 @@ export async function talebiHavuzaDondur({ talepId, avukatId = null, neden }) {
       kullanici_id: talep.muvekkil_id,
       baslik: "Talebin başka bir avukata açıldı",
       mesaj:
-        "Üstlenen avukat görüşmeye başlayamadı. Talebin tekrar havuza alındı, yeni bir avukat üstlenir üstlenmez haber vereceğiz. 15 dakika içinde kimse üstlenmezse ücretin otomatik iade edilir.",
+        "Üstlenen avukat görüşmeye başlayamadı. Talebin tekrar havuza alındı, yeni bir avukat üstlenir üstlenmez haber vereceğiz. Süre içinde kimse üstlenmezse ücretin otomatik iade edilir.",
       link: "/muvekkil/panel#taleplerim",
     },
     {

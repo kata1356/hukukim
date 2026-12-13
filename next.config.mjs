@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // SMS_AKTIF tek ortam değişkeni: sunucuda ve istemcide aynı değer kullanılır (bkz. src/lib/smsAyar.js).
+  env: { NEXT_PUBLIC_SMS_AKTIF: process.env.SMS_AKTIF ?? "false" },
   async redirects() {
     return [
       // www.hukukim.com tek adrese toplanır (Google girişi ve SEO için).

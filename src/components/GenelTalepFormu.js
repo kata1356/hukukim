@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { GORUSME_SEKILLERI } from "@/lib/gorusmeSekli";
 import { SEHIRLER } from "@/lib/sehirler";
@@ -14,7 +14,8 @@ import Spinner from "./Spinner";
 import Modal from "./Modal";
 import AIKonuAsistani from "./AIKonuAsistani";
 import TelefonDogrulama from "./TelefonDogrulama";
-import { SMS_DOGRULAMA } from "@/lib/smsAyar";
+import { SMS_DOGRULAMA, EPOSTA_DOGRULAMA } from "@/lib/smsAyar";
+import EpostaDogrulama from "./EpostaDogrulama";
 import { googleTalepDonusumu } from "@/lib/googleEtiketi";
 
 export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat, onBasarili, baslangicAlan = "", oncekiTalep = null }) {
@@ -30,6 +31,15 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
   const [yukleniyor, setYukleniyor] = useState(false);
   const [hata, setHata] = useState(null);
   const [odemeToken, setOdemeToken] = useState(null);
+  // null: kontrol ediliyor. Google/Apple girişi ya da kodla doğrulanmış kullanıcı doğrulanmış sayılır.
+  const [epostaTamam, setEpostaTamam] = useState(EPOSTA_DOGRULAMA ? null : true);
+  useEffect(() => {
+    if (!EPOSTA_DOGRULAMA) return;
+    supabase.auth.getUser().then(({ data }) => {
+      const meta = data?.user?.app_metadata ?? {};
+      setEpostaTamam(meta.eposta_dogrulandi === true || Boolean(meta.provider && meta.provider !== "email"));
+    });
+  }, []);
   const [telefonTamam, setTelefonTamam] = useState(!SMS_DOGRULAMA || Boolean(muvekkilProfil.telefon_dogrulandi));
 
   function alanGuncelle(alan, deger) {
@@ -78,6 +88,14 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
     }
 
     setOdemeToken(sonuc.icerik);
+  }
+
+  // SMS kapalıyken talep öncesi e-posta kodu doğrulaması (telefon numarası zorunlu kalır ama doğrulanmaz).
+  if (EPOSTA_DOGRULAMA && epostaTamam === null) {
+    return <p className="text-sm text-white/50">Kontrol ediliyor...</p>;
+  }
+  if (EPOSTA_DOGRULAMA && !epostaTamam) {
+    return <EpostaDogrulama eposta={muvekkilProfil.email} onTamam={() => setEpostaTamam(true)} />;
   }
 
   // Talep açmadan önce telefon numarası SMS koduyla doğrulanır (bir numara, bir hesap).

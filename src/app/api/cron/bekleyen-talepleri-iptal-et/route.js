@@ -3,16 +3,22 @@ import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { ilkOdemeyiIadeEt } from "@/lib/iade";
 import { denemeHakkiniGeriVer } from "@/lib/talepYardimci";
 import { talebiHavuzaDondur, KABUL_ZAMAN_ASIMI_DAKIKA } from "@/lib/talepHavuzaDondur";
-import { genelTalepHatirlat } from "@/lib/talepBildirimi";
+import { genelTalepHatirlat, genelTalepSabahSms } from "@/lib/talepBildirimi";
+import {
+  talepBaslangicZamani,
+  ustlenmeSuresi,
+  hatirlatmaSuresi,
+  ODEMESIZ_TEMIZLEME_DK,
+} from "@/lib/talepSureleri";
 import { musaitDegilBildir } from "@/lib/talepTakip";
 
 // Odenip 15 dakika icinde hicbir avukat tarafindan ustlenilmeyen talepleri
 // otomatik iptal edip, ucretli olanlar icin iyzico uzerinden iade baslatir.
 // Ayrica ustlenilip KABUL_ZAMAN_ASIMI_DAKIKA icinde baslamayan goruntulu gorusmeleri havuza dondurur.
 // Vercel Cron (gunluk) ve Supabase pg_cron (5 dakikada bir) tarafindan cagirilir.
-const ZAMAN_ASIMI_DAKIKA = 15;
-// Hâlâ üstlenilmemiş talep için ikinci hatırlatma SMS'i bu dakikadan sonra gider (iptal süresi 15 dk olduğu için 30. dk uygulanamaz).
-const HATIRLATMA_DAKIKA = 5;
+// Ustlenme suresi normal talepte 60 dk, acil talepte 15 dk; hatirlatma normal talepte 20., acil talepte 5. dk
+// (src/lib/talepSureleri.js). Normal talep sessiz saatte (23:00-08:00) olustuysa sure 08:00'de baslar.
+// Odemesi tamamlanmamis (terk edilmis odeme) talepler 15 dakikada temizlenir.
 
 export async function GET(request) {
   const yetkiBasligi = request.headers.get("authorization") ?? "";
@@ -21,7 +27,8 @@ export async function GET(request) {
     return NextResponse.json({ hata: "Yetkisiz." }, { status: 401 });
   }
 
-  const esikZaman = new Date(Date.now() - ZAMAN_ASIMI_DAKIKA * 60 * 1000).toISOString();
+  const simdi = new Date();
+  const odemesizEsik = new Date(simdi.getTime() - ODEMESIZ_TEMIZLEME_DK * 60 * 1000).toISOString();
 
   // 1) Ustlenilip belirli surede baslamayan gorusmeleri havuza dondur. Bu adim hata verse
   // (orn. supabase-talep-birakma.sql henuz calistirilmadiysa) asagidaki iptal/iade akisi etkilenmez.
@@ -48,45 +55,46 @@ export async function GET(request) {
     console.error("Takilan talepler havuza dondurulemedi:", hata?.message ?? hata);
   }
 
-  // Havuza yeni donen talepler icin 15 dk sayaci donus anindan baslar.
-  let yeniDonenIdler = new Set();
-  try {
-    const { data: yeniDonenler } = await supabaseAdmin
-      .from("randevu_talepleri")
-      .select("id")
-      .eq("durum", "bekliyor")
-      .gt("havuza_donus_zamani", esikZaman);
-    yeniDonenIdler = new Set((yeniDonenler ?? []).map((t) => t.id));
-  } catch {
-    // Sutun yoksa eski davranis surer.
+  // Odenmis ve ustlenilmeyi bekleyen havuz talepleri (sure hesabi talepBaslangicZamani ile yapilir).
+  const { data: havuzTalepleri, error: havuzHatasi } = await supabaseAdmin
+    .from("randevu_talepleri")
+    .select("id, acil, created_at, havuza_donus_zamani, odeme_durumu")
+    .eq("durum", "bekliyor")
+    .eq("tur", "genel")
+    .is("avukat_id", null)
+    .in("odeme_durumu", ["odendi", "muaf"]);
+  if (havuzHatasi) {
+    return NextResponse.json({ hata: "Sorgu başarısız." }, { status: 500 });
   }
 
-  // 1b) Hâlâ üstlenilmemiş taleplere (5 dk geçti, iptale 15 dk kala) tek seferlik hatırlatma SMS'i.
+  // 1b) Hatirlatma (normal 20. dk, acil 5. dk) ve gece talepleri icin 08:00 SMS'i. Her biri talep basina tek seferdir.
   const hatirlatilanlar = [];
+  const sabahSmsler = [];
   try {
-    const hatirlatmaEsigi = new Date(Date.now() - HATIRLATMA_DAKIKA * 60 * 1000).toISOString();
-    const { data: adaylar } = await supabaseAdmin
-      .from("randevu_talepleri")
-      .select("id, created_at, havuza_donus_zamani")
-      .eq("durum", "bekliyor")
-      .eq("tur", "genel")
-      .is("avukat_id", null)
-      .in("odeme_durumu", ["odendi", "muaf"])
-      .lt("created_at", hatirlatmaEsigi);
-
-    const uygunlar = (adaylar ?? []).filter((t) => {
-      const baslangic = t.havuza_donus_zamani && t.havuza_donus_zamani > t.created_at ? t.havuza_donus_zamani : t.created_at;
-      return baslangic < hatirlatmaEsigi && baslangic >= esikZaman;
-    });
-
-    if (uygunlar.length > 0) {
-      const { data: gonderilmis } = await supabaseAdmin
+    const havuzIdleri = (havuzTalepleri ?? []).map((t) => t.id);
+    let olaylar = [];
+    if (havuzIdleri.length > 0) {
+      const { data } = await supabaseAdmin
         .from("gorusme_olaylari")
-        .select("randevu_talep_id")
-        .eq("olay", "avukat_hatirlatma")
-        .in("randevu_talep_id", uygunlar.map((t) => t.id));
-      const zatenVar = new Set((gonderilmis ?? []).map((o) => o.randevu_talep_id));
-      for (const t of uygunlar.filter((x) => !zatenVar.has(x.id))) {
+        .select("randevu_talep_id, olay")
+        .in("olay", ["avukat_hatirlatma", "avukat_sabah_sms"])
+        .in("randevu_talep_id", havuzIdleri);
+      olaylar = data ?? [];
+    }
+    const varMi = (id, olay) => olaylar.some((o) => o.randevu_talep_id === id && o.olay === olay);
+
+    for (const t of havuzTalepleri ?? []) {
+      const baslangic = talepBaslangicZamani(t);
+      if (baslangic > simdi) continue; // sure henuz baslamadi (gece talebi, 08:00 bekleniyor)
+      const gecenDk = (simdi - baslangic) / 60000;
+
+      // Gece (sessiz saat) talebi: sure 08:00'de basladiginda avukatlara tek seferlik SMS (SMS acikken).
+      if (!t.acil && baslangic > new Date(t.created_at) && !varMi(t.id, "avukat_sabah_sms")) {
+        const sayi = await genelTalepSabahSms(t.id);
+        sabahSmsler.push({ talepId: t.id, smsSayisi: sayi });
+        continue;
+      }
+      if (gecenDk >= hatirlatmaSuresi(t.acil) && gecenDk < ustlenmeSuresi(t.acil) && !varMi(t.id, "avukat_hatirlatma")) {
         const sayi = await genelTalepHatirlat(t.id);
         hatirlatilanlar.push({ talepId: t.id, smsSayisi: sayi });
       }
@@ -95,19 +103,37 @@ export async function GET(request) {
     console.error("Hatirlatma adimi basarisiz:", hata?.message ?? hata);
   }
 
-  // 2) Hic ustlenilmeyen talepleri iptal et ve iade et.
-  const { data: bekleyenlerTumu, error } = await supabaseAdmin
+  // 2) Hic ustlenilmeyen talepleri iptal et ve iade et: odenmis olanlar ustlenme suresi dolunca, odemesizler 15 dk sonra.
+  const { data: odemesizler } = await supabaseAdmin
     .from("randevu_talepleri")
     .select("id, muvekkil_id, odeme_tutari, odeme_durumu")
     .eq("durum", "bekliyor")
     .is("avukat_id", null)
-    .lt("created_at", esikZaman);
+    .not("odeme_durumu", "in", "(odendi,muaf)")
+    .lt("created_at", odemesizEsik);
 
-  if (error) {
-    return NextResponse.json({ hata: "Sorgu başarısız." }, { status: 500 });
+  const suresiDolanIdler = new Set(
+    (havuzTalepleri ?? [])
+      .filter((t) => (simdi - talepBaslangicZamani(t)) / 60000 >= ustlenmeSuresi(t.acil))
+      .map((t) => t.id)
+  );
+  const suresiDolanlar = (havuzTalepleri ?? []).filter((t) => suresiDolanIdler.has(t.id));
+  const bekleyenler = [
+    ...(odemesizler ?? []),
+    ...suresiDolanlar.map((t) => ({ id: t.id, odeme_durumu: t.odeme_durumu })),
+  ];
+  // Odenmis talepler icin iade tutari ve muvekkil gerekli: tam satirlari cek.
+  if (suresiDolanlar.length > 0) {
+    const { data: tamSatirlar } = await supabaseAdmin
+      .from("randevu_talepleri")
+      .select("id, muvekkil_id, odeme_tutari, odeme_durumu")
+      .in("id", suresiDolanlar.map((t) => t.id));
+    const harita = new Map((tamSatirlar ?? []).map((x) => [x.id, x]));
+    for (let i = 0; i < bekleyenler.length; i++) {
+      const tam = harita.get(bekleyenler[i].id);
+      if (tam) bekleyenler[i] = tam;
+    }
   }
-
-  const bekleyenler = (bekleyenlerTumu ?? []).filter((t) => !yeniDonenIdler.has(t.id));
   const sonuclar = [];
 
   for (const talep of bekleyenler) {
@@ -148,5 +174,5 @@ export async function GET(request) {
     sonuclar.push({ talepId: talep.id, iadeBasarili, durumGuncellendi });
   }
 
-  return NextResponse.json({ islenenSayisi: sonuclar.length, sonuclar, havuzaDonenler, hatirlatilanlar });
+  return NextResponse.json({ islenenSayisi: sonuclar.length, sonuclar, havuzaDonenler, hatirlatilanlar, sabahSmsler });
 }
