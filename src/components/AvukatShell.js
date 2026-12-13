@@ -105,6 +105,17 @@ export default function AvukatShell({ profil, rozetler = {}, baslik, aciklama, a
               {aksiyon}
             </div>
           )}
+          {/* Fotoğrafı olmayan avukata üstte uyarı (profil sayfasında gösterilmez). */}
+          {!profil.profil_fotografi_url && yol !== "/avukat/profil" && (
+            <Link
+              href="/avukat/profil"
+              role="alert"
+              className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm font-semibold text-amber-100 transition hover:bg-amber-400/20"
+            >
+              <span>Profil fotoğrafınızı ekleyin. Fotoğraflı profiller müvekkillerde daha çok güven uyandırır.</span>
+              <span className="shrink-0 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-gece">Ekle</span>
+            </Link>
+          )}
           {children}
         </main>
       </div>

@@ -18,7 +18,6 @@ export default function OneCikanAvukatlar() {
       const { data } = await supabase
         .from("avukatlar")
         .select("*")
-        .not("profil_fotografi_url", "is", null)
         .eq("dogrulanmis", true)
         .limit(40);
 

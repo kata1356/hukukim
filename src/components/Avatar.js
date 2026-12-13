@@ -31,7 +31,7 @@ export default function Avatar({ adSoyad, fotografUrl, dogrulanmis = false, boyu
 
   return (
     <div
-      className={`${boyutSinif} flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-turkuaz to-turkuaz-koyu font-semibold text-gece shadow-sm ${halkaSinifi}`}
+      className={`${boyutSinif} flex shrink-0 items-center justify-center rounded-full bg-[#1B2A4A] font-semibold text-white shadow-sm ${halkaSinifi}`}
       aria-hidden="true"
     >
       {baslangicHarfleriAl(adSoyad)}
