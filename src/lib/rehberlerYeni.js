@@ -32,7 +32,7 @@ const ILK_IKI = [
       {
         baslik: "2. Adım: Süre bittiyse sözleşmenin kendiliğinden uzadığını unutma",
         paragraflar: [
-          "Belirli süreli kira sözleşmesinin süresi dolduğunda, taraflar bir işlem yapmazsa sözleşme aynı koşullarla bir yıl uzar. Yani süre bitti diye kiracı otomatik olarak evi boşaltmak zorunda kalmaz. Ev sahibi, konut kiralarında sözleşmeyi kural olarak yalnızca kanunda sayılan sebeplerle sona erdirebilir.",
+          "Belirli süreli kira sözleşmesinin süresi dolduğunda, taraflar bir işlem yapmazsa sözleşme aynı koşullarla bir yıl uzar. Yani süre bitti diye kiracı otomatik olarak evi boşaltmak zorunda kalmaz. Bu uzamayı kiracı, süre bitiminden en az 15 gün önce yapacağı bildirimle sona erdirebilir; ev sahibi, konut kiralarında sözleşmeyi kural olarak yalnızca kanunda sayılan sebeplerle sona erdirebilir.",
           "Kanunda sayılan başlıca sebepler şunlardır: kendisinin, eşinin ya da yakınlarının konut ihtiyacı, evin yeni malikinin ihtiyacı, evin esaslı bir onarım ya da yeniden inşa nedeniyle boşaltılması gerekliliği ve kira bedelinin ödenmemesi.",
           "Bu sebeplerden biri varsa, sözleşmeyi sona erdirdiğini kiracıya yazılı olarak bildirmen ve kanundaki süreleri kaçırmaman gerekir. Süreler kısa ve kesindir; bildirimi hatalı ya da geç yapmak tahliye davasını kaybetmene yol açabilir.",
         ],

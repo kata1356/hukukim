@@ -46,6 +46,19 @@ export const YENI_REHBERLER_2 = [
         ],
       },
       {
+        baslik: "Geçici yüzde 25 sınırı sona erdi",
+        paragraflar: [
+          "Konut kiralarında bir dönem uygulanan geçici yüzde 25 artış sınırı 1 Temmuz 2024 tarihinde sona ermiştir. Bugün genel kural, yukarıda anlatılan TÜFE 12 aylık ortalama sınırıdır.",
+        ],
+      },
+      {
+        baslik: "Depozito (güvence bedeli) kira artışından ayrıdır",
+        paragraflar: [
+          "Kanuna göre güvence bedeli üç aylık kira bedelini aşamaz. Bu bedelin kiracı adına açılacak vadeli bir banka hesabına yatırılması gerekir; hesaptaki para taraflar birlikte karar vermedikçe ya da mahkeme kararı olmadıkça çekilemez ve hesabın faizi kiracıya aittir. Kira artışı yapılması depozitonun artırılmasını gerektirmez.",
+          "Kira sona erip ev teslim edildiğinde, kiracıdan kaynaklanan bir hasar ya da ödenmemiş borç yoksa depozito iade edilmelidir. Teslimde evin durumunu fotoğraf veya videoyla belgelemek ve tutanak tutmak ileride tartışmaları önler. İade sorunlarında depozito rehberine bakabilirsin.",
+        ],
+      },
+      {
         baslik: "Ev sahibi fazla artış isterse ne yapmalısın?",
         liste: [
           "Artış talebini yazılı olarak iste (e-posta, mesaj ya da noter ihtarı) ve hangi orana dayandığını sor.",
@@ -99,7 +112,7 @@ export const YENI_REHBERLER_2 = [
       {
         baslik: "Alabileceğin başlıca haklar",
         liste: [
-          "Kıdem tazminatı: En az 1 yıl çalışmış ve işveren tarafından haklı neden olmadan çıkarılmışsan hak kazanırsın (1475 sayılı Kanun m.14). Hesaplama için kıdem tazminatı rehberine ve hesaplama aracına bak.",
+          "Kıdem tazminatı: En az 1 yıl çalışmış ve işveren tarafından haklı neden olmadan çıkarılmışsan hak kazanırsın (1475 sayılı Kanun m.14). Tazminat, her tam yıl için 30 günlük ücret esasına göre hesaplanır ve bir üst sınırı (tavan) vardır; tavan her dönem güncellendiği için güncel tutarı kontrol etmek gerekir. Hesaplama için kıdem tazminatı rehberine ve hesaplama aracına bak.",
           "İhbar tazminatı: İhbar süresine uyulmadan çıkarıldıysan (4857 m.17).",
           "Ödenmemiş ücret, fazla mesai ve diğer alacaklar.",
           "Kullanmadığın yıllık izin ücreti (4857 m.59).",

@@ -4,6 +4,10 @@ const nextConfig = {
   env: { NEXT_PUBLIC_SMS_AKTIF: process.env.SMS_AKTIF ?? "false" },
   async redirects() {
     return [
+      // Aynı konuyu işleyen eski rehber yazıları yenilerine kalıcı (301) yönlendirilir.
+      { source: "/rehber/kiraci-tahliye-haklari", destination: "/rehber/kiraci-evi-bosaltmiyor-ne-yapmali", statusCode: 301 },
+      { source: "/rehber/isten-cikarildim-haklarim", destination: "/rehber/isten-cikarildim-ne-yapmaliyim-haklarim", statusCode: 301 },
+      { source: "/rehber/kira-artisi-ve-depozito", destination: "/rehber/kira-artis-orani-nasil-hesaplanir", statusCode: 301 },
       // www.hukukim.com tek adrese toplanır (Google girişi ve SEO için).
       {
         source: "/:path*",

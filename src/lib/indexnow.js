@@ -8,4 +8,8 @@ export const SAYFA_TARIHI = {
   "": "2026-12-13",
   "/hakkimizda": "2026-12-13",
   "/araclar": "2026-12-13",
+  "/rehber/kiraci-evi-bosaltmiyor-ne-yapmali": "2026-12-13",
+  "/rehber/isten-cikarildim-ne-yapmaliyim-haklarim": "2026-12-13",
+  "/rehber/kira-artis-orani-nasil-hesaplanir": "2026-12-13",
+  "/rehber": "2026-12-13",
 };
