@@ -26,6 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
+  verification: { google: "3liVTGvGvIbNBlzrq6EjlWGKE4LbPJKkQYAhitfei_o" },
   title: {
     default: "Hukukim | Online Hukuki Görüşme",
     template: "%s | Hukukim",
