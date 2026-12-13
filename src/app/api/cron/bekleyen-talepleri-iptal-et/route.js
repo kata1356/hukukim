@@ -11,6 +11,7 @@ import {
   ODEMESIZ_TEMIZLEME_DK,
 } from "@/lib/talepSureleri";
 import { musaitDegilBildir } from "@/lib/talepTakip";
+import { iptalGuncelle } from "@/lib/talepIptal";
 
 // Odenip 15 dakika icinde hicbir avukat tarafindan ustlenilmeyen talepleri
 // otomatik iptal edip, ucretli olanlar icin iyzico uzerinden iade baslatir.
@@ -139,14 +140,19 @@ export async function GET(request) {
   for (const talep of bekleyenler) {
     // Once atomik iptal: arada bir avukat ustlendiyse (satir donmez) iade
     // baslatilmaz, para ve gorusme birlikte gitmez.
-    const { data: iptalEdilen, error: guncelleHatasi } = await supabaseAdmin
-      .from("randevu_talepleri")
-      .update({ durum: "iptal" })
-      .eq("id", talep.id)
-      .eq("durum", "bekliyor")
-      .is("avukat_id", null)
-      .select("id")
-      .maybeSingle();
+    const sebep = ["odendi", "muaf"].includes(talep.odeme_durumu) ? "sure_doldu" : "odeme_tamamlanmadi";
+    const { data: iptalEdilen, error: guncelleHatasi } = await iptalGuncelle(
+      (guncelleme) =>
+        supabaseAdmin
+          .from("randevu_talepleri")
+          .update(guncelleme)
+          .eq("id", talep.id)
+          .eq("durum", "bekliyor")
+          .is("avukat_id", null)
+          .select("id")
+          .maybeSingle(),
+      sebep
+    );
 
     const durumGuncellendi = !guncelleHatasi && Boolean(iptalEdilen);
     let iadeBasarili = true;

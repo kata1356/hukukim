@@ -104,7 +104,11 @@ export default function AdminTalepDetay() {
     setBasari(null);
     setKaydediliyor(true);
 
-    const { error } = await supabase.from("randevu_talepleri").update(form).eq("id", id);
+    const guncelleme = form.durum === "iptal" && talep?.durum !== "iptal" ? { ...form, iptal_sebebi: "manuel" } : form;
+    let { error } = await supabase.from("randevu_talepleri").update(guncelleme).eq("id", id);
+    if (error && /iptal_sebebi/.test(error.message ?? "")) {
+      ({ error } = await supabase.from("randevu_talepleri").update(form).eq("id", id));
+    }
 
     if (error) {
       setHata("Kaydedilirken bir hata oluştu.");

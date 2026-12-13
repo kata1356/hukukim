@@ -54,7 +54,14 @@ export default function AdminTalepler() {
     setHata(null);
     setIslemYukleniyor(talepId);
 
-    const { error } = await supabase.from("randevu_talepleri").update({ durum }).eq("id", talepId);
+    // Yönetici iptali "manuel" sebebiyle kaydedilir (sütun yoksa yalnızca durum güncellenir).
+    let { error } = await supabase
+      .from("randevu_talepleri")
+      .update(durum === "iptal" ? { durum, iptal_sebebi: "manuel" } : { durum })
+      .eq("id", talepId);
+    if (error && /iptal_sebebi/.test(error.message ?? "")) {
+      ({ error } = await supabase.from("randevu_talepleri").update({ durum }).eq("id", talepId));
+    }
 
     if (error) {
       setHata("Talep güncellenirken bir hata oluştu.");

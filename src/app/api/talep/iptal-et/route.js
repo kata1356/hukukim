@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { ilkOdemeyiIadeEt } from "@/lib/iade";
 import { denemeHakkiniGeriVer } from "@/lib/talepYardimci";
+import { iptalGuncelle } from "@/lib/talepIptal";
 
 // Muvekkil, henuz kimse ustlenmemis (bekliyor) odenmis bir talebi iptal edip
 // anlik iade alabilir. Ucretsiz (odeme_tutari 0) talepler icin iade cagirilmaz,
@@ -46,13 +47,17 @@ export async function POST(request) {
 
   // Once atomik olarak iptal et: bir avukat tam o anda ustlenmisse (409) iade
   // hic baslatilmaz, boylece hem iade hem aktif gorusme olusamaz.
-  const { data: guncellenen, error: guncelleHatasi } = await supabaseAdmin
-    .from("randevu_talepleri")
-    .update({ durum: "iptal" })
-    .eq("id", randevuTalepId)
-    .eq("durum", "bekliyor")
-    .select("id")
-    .maybeSingle();
+  const { data: guncellenen, error: guncelleHatasi } = await iptalGuncelle(
+    (guncelleme) =>
+      supabaseAdmin
+        .from("randevu_talepleri")
+        .update(guncelleme)
+        .eq("id", randevuTalepId)
+        .eq("durum", "bekliyor")
+        .select("id")
+        .maybeSingle(),
+    "musteri_iptal"
+  );
 
   if (guncelleHatasi) {
     console.error("Talep iptal guncelleme hatasi:", guncelleHatasi);

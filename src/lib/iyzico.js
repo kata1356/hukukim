@@ -1,5 +1,6 @@
 import "server-only";
 import crypto from "crypto";
+import { supabaseAdmin } from "./supabaseAdmin";
 
 // iyzico Ödeme Formu (Checkout Form) istemcisi. Resmi doküman: https://docs.iyzico.com
 // Gerekli ortam değişkenleri (Vercel):
@@ -117,8 +118,22 @@ export async function iyzicoOdemeBaslat({
     const ayrinti = `${IYZICO_CANLI ? "canlı" : "sandbox"} ortam, kod ${sonuc.errorCode ?? "-"}, anahtar uzunluğu ${
       (process.env.IYZICO_API_KEY ?? "").length
     }/${(process.env.IYZICO_SECRET_KEY ?? "").length}`;
-    console.error("iyzico ödeme formu başlatılamadı:", sonuc.errorMessage, ayrinti);
-    return { basarili: false, hata: sonuc.errorMessage ?? "iyzico ödeme formu başlatılamadı.", ayrinti };
+    console.error("iyzico ödeme formu başlatılamadı:", siparisNo, `kod ${sonuc.errorCode ?? "-"}`, sonuc.errorMessage, ayrinti);
+    // Hata kodu ve mesajı (kişisel veri ve kart bilgisi içermez) ödeme kaydına yazılır; kayıt "basladi"da takılı kalmasın.
+    try {
+      await supabaseAdmin
+        .from("odemeler")
+        .update({
+          durum: "basarisiz",
+          basarisiz_nedeni: `baslatma hatasi, kod ${sonuc.errorCode ?? "-"}: ${String(sonuc.errorMessage ?? "").slice(0, 200)}`,
+          guncellendi_at: new Date().toISOString(),
+        })
+        .eq("merchant_oid", siparisNo)
+        .eq("durum", "basladi");
+    } catch {
+      // kayıt hatası akışı etkilemez
+    }
+    return { basarili: false, hata: sonuc.errorMessage ?? "iyzico ödeme formu başlatılamadı.", kod: sonuc.errorCode ?? null, ayrinti };
   }
 
   // Doküman "Base64" diyor, uygulamada çoğunlukla düz HTML dönüyor: ikisini de karşıla.
@@ -152,6 +167,7 @@ export async function iyzicoOdemeSorgula(token) {
     odenenTutar: Number(sonuc.paidPrice ?? sonuc.price ?? 0),
     siparisNo: sonuc.basketId ?? sonuc.conversationId ?? null,
     hataMesaji: sonuc.errorMessage ?? null,
+    hataKodu: sonuc.errorCode ?? null,
     islemSayisi: islemler.length,
   };
 }

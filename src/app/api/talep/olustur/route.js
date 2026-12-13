@@ -6,6 +6,7 @@ import { paketHesapla, DENEME_DAKIKA } from "@/lib/odemeYardimci";
 import { ilkGorusmeMi, telefonKullanimda, denemeHakkiniAl, denemeHakkiniGeriVer } from "@/lib/talepYardimci";
 import { SMS_DOGRULAMA, EPOSTA_DOGRULAMA } from "@/lib/smsAyar";
 import { epostaDogrulandiMi } from "@/lib/epostaKodu";
+import { adminBildir } from "@/lib/adminBildirim";
 import { DENEME_ACIK } from "@/lib/denemeAyari";
 import { genelTalepBildir } from "@/lib/talepBildirimi";
 
@@ -161,6 +162,21 @@ export async function POST(request) {
     if (denemeMi) await denemeHakkiniGeriVer(supabaseAdmin, kullanici.id);
     return NextResponse.json({ hata: "Talep oluşturulamadı." }, { status: 500 });
   }
+
+  // Yönetici bildirimi: her yeni talepte (ödeme tamamlansın ya da tamamlanmasın). Müvekkil adı, telefonu ve sorun metni YOK.
+  after(() =>
+    adminBildir({
+      tip: "yeni_talep",
+      baslik: `Yeni talep: ${hedefUzmanlikAlani} (${acil ? "ACİL" : "normal"})`,
+      satirlar: [
+        `Alan: ${hedefUzmanlikAlani}`,
+        `Tür: ${acil ? "ACİL" : "Normal"}`,
+        `Ödeme: ${denemeMi ? "ücretsiz deneme (ödeme gerekmez)" : `ödeme bekleniyor (${paket.tutar} TL)`}`,
+        `Oluşturulma: ${new Date(yeniTalep.created_at).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "medium", timeStyle: "short" })}`,
+      ],
+      link: `/admin/talepler/${yeniTalep.id}`,
+    })
+  );
 
   if (denemeMi) {
     // Ücretsiz denemede ödeme beklenmez; talep havuza düştüğü anda uygun avukatlara haber verilir.
