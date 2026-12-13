@@ -32,28 +32,29 @@ export default function Araclar() {
   return (
     <YasalSayfaShell baslik="Hesaplama Araçları" guncellemeTarihi="12 Aralık 2026">
       <p>
-        Hukuki konularda sık sorulan hesaplamaları buradan yapabilirsin. Araçlar bilgilendirme amaçlıdır, hukuki
-        görüş değildir. Hukukim hukuki hizmet vermez; hukuki hizmeti platformdaki bağımsız avukatlar sunar.
+        Hukuki konularda sık sorulan hesaplamaları aşağıdaki araçlarla yapabilirsin. Bir araç seçip{" "}
+        <strong>Hesapla</strong> butonuna bas. Araçlar bilgilendirme amaçlıdır, hukuki görüş değildir. Hukukim hukuki
+        hizmet vermez; hukuki hizmeti platformdaki bağımsız avukatlar sunar.
       </p>
       <ul className="!list-none !pl-0">
         {ARACLAR.map((a) => (
-          <li key={a.href} className="!mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-5">
+          <li key={a.href} className="!mt-4 rounded-2xl border-2 border-turkuaz/40 bg-turkuaz/5 p-6">
             <p className="text-xs font-semibold uppercase tracking-wide text-turkuaz">{a.alan}</p>
-            <Link href={a.href} className="mt-1 block text-lg font-bold text-white hover:underline">
+            <Link href={a.href} className="mt-1 block text-xl font-bold text-white hover:underline">
               {a.ad}
             </Link>
-            <p className="!mt-1 text-sm text-white/60">{a.ac}</p>
+            <p className="!mt-2 text-sm text-white/70">{a.ac}</p>
             <Link
               href={a.href}
-              className="mt-3 inline-flex rounded-full bg-turkuaz px-5 py-2 text-sm font-bold text-gece transition hover:bg-turkuaz-parlak"
+              className="mt-4 inline-flex rounded-full bg-turkuaz px-7 py-3 text-sm font-bold text-gece transition hover:bg-turkuaz-parlak"
             >
-              Hesapla
+              Hesapla →
             </Link>
           </li>
         ))}
       </ul>
       <p>
-        Konunla ilgili okuma yapmak için <Link href="/rehber">hukuki rehberlere</Link> da bakabilirsin.
+        Konunla ilgili okumak için <Link href="/rehber">hukuki rehberlere</Link> da bakabilirsin.
       </p>
     </YasalSayfaShell>
   );

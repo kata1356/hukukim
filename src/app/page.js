@@ -612,6 +612,7 @@ export default async function AnaSayfa() {
                 >
                   <p className="font-bold text-white">{a.ad}</p>
                   <p className="mt-1 text-sm text-white/60">{a.ac}</p>
+                  <p className="mt-3 text-sm font-bold text-turkuaz">Hesapla →</p>
                 </Link>
               ))}
             </div>
