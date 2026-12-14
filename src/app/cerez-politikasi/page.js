@@ -19,7 +19,7 @@ export default function CerezPolitikasi() {
       <p>
         Hukukim, hizmetin çalışması için zorunlu olan çerezleri ve tarayıcı
         depolamasını her zaman kullanır. Reklam ölçüm çerezlerini
-        (Meta Pixel ve Google Ads etiketi) yalnızca sen çerez çubuğunda &quot;Kabul et&quot; dersen
+        (Meta Pixel, Google Ads etiketi ve Microsoft Clarity) yalnızca sen çerez çubuğunda &quot;Kabul et&quot; dersen
         kullanırız; &quot;Yalnızca zorunlu&quot; seçersen yüklenmez.
       </p>
       <ul>
@@ -54,6 +54,16 @@ export default function CerezPolitikasi() {
           yalnızca herkese açık sayfalarda çalışır; giriş yapılan hesap
           sayfalarında, ödeme ve şifre sayfalarında sayfa görüntüleme
           gönderilmez. Kişisel veri (ad, e-posta, telefon) gönderilmez.
+        </li>
+        <li>
+          <strong>Site kullanım analizi (isteğe bağlı, onayınla):</strong>{" "}
+          Microsoft tarafından sağlanan Microsoft Clarity, ziyaretçilerin
+          sayfalarda nerede takılıp çıktığını (tıklama, kaydırma ve ısı
+          haritaları, oturum kayıtları) anlayıp formları iyileştirmek için
+          kullanılır. Yalnızca &quot;Kabul et&quot; dersen yüklenir. Sayfa
+          içeriği ve tüm form alanları ile metin girişleri maskelenir (sıkı
+          maskeleme); yazdığın bilgiler kaydedilmez. Giriş yapılan hesap
+          sayfalarında, ödeme ve şifre sayfalarında çalışmaz.
         </li>
         <li>
           <strong>Kayıt kaynağı bilgisi:</strong> Bir reklamdan veya

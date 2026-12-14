@@ -49,7 +49,10 @@ export default function KayitDogrulama() {
         return;
       }
 
-      router.replace(sonuc.rol === "avukat" ? "/avukat/panel" : "/muvekkil/panel");
+      // E-postadaki "ödemeyi tamamla" bağlantısı talep kimliğini taşır; panel ödeme formunu açar.
+      const odeTalep = new URLSearchParams(window.location.search).get("ode");
+      const odeEki = odeTalep && /^[0-9a-f-]{36}$/i.test(odeTalep) ? `?ode=${odeTalep}` : "";
+      router.replace(sonuc.rol === "avukat" ? "/avukat/panel" : `/muvekkil/panel${odeEki}`);
     }
 
     tamamla();

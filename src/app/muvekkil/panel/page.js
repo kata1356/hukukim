@@ -16,6 +16,7 @@ import Avatar from "@/components/Avatar";
 import Spinner from "@/components/Spinner";
 import Modal from "@/components/Modal";
 import GenelTalepFormu from "@/components/GenelTalepFormu";
+import IyzicoOdemeFormu from "@/components/IyzicoOdemeFormu";
 import DurumRozeti from "@/components/DurumRozeti";
 import GorusmeSekliEtiketi from "@/components/GorusmeSekliEtiketi";
 import StatKarti from "@/components/StatKarti";
@@ -86,6 +87,10 @@ export default function MuvekkilPanel() {
   const [genelTalepAcik, setGenelTalepAcik] = useState(false);
   const [baslangicAlan, setBaslangicAlan] = useState("");
   const [oncekiTalep, setOncekiTalep] = useState(null);
+  // Ödemesi tamamlanmamış talep için ödeme formu (açılış formundan gelen ya da ödemeyi yarıda bırakan müvekkil).
+  const [odemeIcerigi, setOdemeIcerigi] = useState(null);
+  const [odemeBaslatiliyor, setOdemeBaslatiliyor] = useState(false);
+  const otomatikOdemeDenendiRef = useRef(false);
   const [basariMesaji, setBasariMesaji] = useState(() => {
     if (typeof window === "undefined") return null;
     const sonuc = new URLSearchParams(window.location.search).get("odeme");
@@ -119,6 +124,26 @@ export default function MuvekkilPanel() {
   useEffect(() => {
     aktifBeklemeTalepIdRef.current = aktifBeklemeTalepId;
   }, [aktifBeklemeTalepId]);
+
+  async function odemeyiBaslat(talepId) {
+    setOdemeBaslatiliyor(true);
+    setOdemeHatasi(null);
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    const yanit = await fetch("/api/odeme/yeniden", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },
+      body: JSON.stringify({ randevuTalepId: talepId }),
+    });
+    const sonuc = await yanit.json().catch(() => ({}));
+    setOdemeBaslatiliyor(false);
+    if (!yanit.ok) {
+      setOdemeHatasi(sonuc.hata ?? "Ödeme başlatılamadı.");
+      return;
+    }
+    setOdemeIcerigi(sonuc.icerik);
+  }
 
   async function gonderilenTalepleriGetir(kullaniciId) {
     const { data } = await supabase
@@ -312,6 +337,17 @@ export default function MuvekkilPanel() {
     return () => clearInterval(zamanlayici);
   }, [aktifBeklemeTalepId]);
 
+  // E-postadaki "ödemeyi tamamla" bağlantısı (?ode=<talep>): talepler yüklenince ödeme formu bir kez otomatik açılır.
+  useEffect(() => {
+    if (sayfaYukleniyor || otomatikOdemeDenendiRef.current) return;
+    const talepId = new URLSearchParams(window.location.search).get("ode");
+    if (!talepId) return;
+    otomatikOdemeDenendiRef.current = true;
+    if (gonderilenTalepler.some((t) => t.id === talepId && t.odeme_durumu === "gerekli" && t.durum === "bekliyor")) {
+      Promise.resolve().then(() => odemeyiBaslat(talepId));
+    }
+  }, [sayfaYukleniyor, gonderilenTalepler]);
+
   if (sayfaYukleniyor) {
     return (
       <div className="flex min-h-full flex-1 items-center justify-center bg-gece">
@@ -323,6 +359,7 @@ export default function MuvekkilPanel() {
   const bekleyenSayisi = gonderilenTalepler.filter((t) => t.durum === "bekliyor").length;
   const onaylananSayisi = gonderilenTalepler.filter((t) => t.durum === "kabul").length;
   const odemeTamamMi = (t) => t.odeme_durumu === "odendi" || t.odeme_durumu === "muaf";
+  const bekleyenOdemeTalebi = gonderilenTalepler.find((t) => t.odeme_durumu === "gerekli" && t.durum === "bekliyor" && t.odeme_tutari > 0);
   const ilkGorusmeMi = DENEME_ACIK && !gonderilenTalepler.some(
     (t) => t.odeme_durumu === "odendi" || (t.odeme_durumu === "muaf" && t.durum !== "iptal")
   );
@@ -521,6 +558,23 @@ export default function MuvekkilPanel() {
           </p>
         )}
 
+        {bekleyenOdemeTalebi && (
+          <div className="flex flex-col gap-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-amber-100">
+              Talebin kaydedildi. Avukatlara gönderilmesi için ödemeyi tamamla
+              {bekleyenOdemeTalebi.odeme_tutari > 0 ? ` (${bekleyenOdemeTalebi.odeme_tutari} TL)` : ""}.
+            </p>
+            <button
+              type="button"
+              onClick={() => odemeyiBaslat(bekleyenOdemeTalebi.id)}
+              disabled={odemeBaslatiliyor}
+              className="shrink-0 rounded-full bg-amber-400 px-5 py-2 text-sm font-bold text-gece transition hover:bg-amber-300 disabled:opacity-60"
+            >
+              {odemeBaslatiliyor ? "Açılıyor..." : "Ödemeyi tamamla"}
+            </button>
+          </div>
+        )}
+
         {odemeHatasi && (
           <p className="rounded-lg bg-red-500/10 px-4 py-2.5 text-sm text-red-400 ring-1 ring-red-500/20">
             {odemeHatasi}
@@ -692,6 +746,14 @@ export default function MuvekkilPanel() {
 
         <GuvenSeridi />
       </MuvekkilShell>
+
+      {odemeIcerigi && (
+        <Modal baslik="Görüşme Ödemesi" onKapat={() => setOdemeIcerigi(null)}>
+          <div className="overflow-hidden rounded-xl bg-white">
+            <IyzicoOdemeFormu icerik={odemeIcerigi} baslik="iyzico Ödeme" style={{ width: "100%", height: "600px" }} />
+          </div>
+        </Modal>
+      )}
 
       {genelTalepAcik && (
         <Modal

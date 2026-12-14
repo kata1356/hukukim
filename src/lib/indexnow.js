@@ -12,4 +12,10 @@ export const SAYFA_TARIHI = {
   "/rehber/isten-cikarildim-ne-yapmaliyim-haklarim": "2026-12-13",
   "/rehber/kira-artis-orani-nasil-hesaplanir": "2026-12-13",
   "/rehber": "2026-12-13",
+  "/hukuk-alanlari/kira": "2026-12-14",
+  "/hukuk-alanlari/is": "2026-12-14",
+  "/hukuk-alanlari/aile": "2026-12-14",
+  "/hukuk-alanlari/icra": "2026-12-14",
+  "/cerez-politikasi": "2026-12-14",
+  "/kvkk-aydinlatma-metni": "2026-12-14",
 };

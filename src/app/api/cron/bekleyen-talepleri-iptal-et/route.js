@@ -11,6 +11,7 @@ import {
   ODEMESIZ_TEMIZLEME_DK,
 } from "@/lib/talepSureleri";
 import { musaitDegilBildir } from "@/lib/talepTakip";
+import { odemeHatirlat, ODEME_HATIRLATMA_DK, HIZLI_TALEP_SAKLAMA_SAAT } from "@/lib/odemeHatirlatma";
 import { iptalGuncelle } from "@/lib/talepIptal";
 
 // Odenip 15 dakika icinde hicbir avukat tarafindan ustlenilmeyen talepleri
@@ -104,14 +105,57 @@ export async function GET(request) {
     console.error("Hatirlatma adimi basarisiz:", hata?.message ?? hata);
   }
 
-  // 2) Hic ustlenilmeyen talepleri iptal et ve iade et: odenmis olanlar ustlenme suresi dolunca, odemesizler 15 dk sonra.
-  const { data: odemesizler } = await supabaseAdmin
+  // 1c) Acilis formundan gelen (hizli_form olayli) odemesiz talepler: 1 saat sonra TEK hatirlatma e-postasi,
+  // 15 dk yerine 24 saat saklanir. Baska hatirlatma gonderilmez.
+  const hizliIdleri = new Set();
+  const odemeHatirlatilanlar = [];
+  try {
+    const saklamaBaslangici = new Date(simdi.getTime() - (HIZLI_TALEP_SAKLAMA_SAAT + 1) * 3600000).toISOString();
+    const { data: hizliOlaylar } = await supabaseAdmin
+      .from("gorusme_olaylari")
+      .select("randevu_talep_id")
+      .eq("olay", "hizli_form")
+      .gte("created_at", saklamaBaslangici);
+    for (const o of hizliOlaylar ?? []) hizliIdleri.add(o.randevu_talep_id);
+
+    if (hizliIdleri.size > 0) {
+      const hatirlatmaEsigi = new Date(simdi.getTime() - ODEME_HATIRLATMA_DK * 60000).toISOString();
+      const { data: adaylar } = await supabaseAdmin
+        .from("randevu_talepleri")
+        .select("id")
+        .in("id", [...hizliIdleri])
+        .eq("durum", "bekliyor")
+        .eq("odeme_durumu", "gerekli")
+        .is("avukat_id", null)
+        .lt("created_at", hatirlatmaEsigi);
+      const adayIdleri = (adaylar ?? []).map((t) => t.id);
+      if (adayIdleri.length > 0) {
+        const { data: gonderilmis } = await supabaseAdmin
+          .from("gorusme_olaylari")
+          .select("randevu_talep_id")
+          .eq("olay", "odeme_hatirlatma")
+          .in("randevu_talep_id", adayIdleri);
+        const gonderilenSet = new Set((gonderilmis ?? []).map((o) => o.randevu_talep_id));
+        for (const id of adayIdleri.filter((i) => !gonderilenSet.has(i))) {
+          if (await odemeHatirlat(id)) odemeHatirlatilanlar.push(id);
+        }
+      }
+    }
+  } catch (hata) {
+    console.error("Odeme hatirlatma adimi basarisiz:", hata?.message ?? hata);
+  }
+
+  // 2) Hic ustlenilmeyen talepleri iptal et ve iade et: odenmis olanlar ustlenme suresi dolunca, odemesizler 15 dk sonra
+  // (acilis formundan gelen odemesiz talepler 24 saat sonra).
+  const hizliSaklamaEsigi = new Date(simdi.getTime() - HIZLI_TALEP_SAKLAMA_SAAT * 3600000).toISOString();
+  const { data: odemesizAdaylar } = await supabaseAdmin
     .from("randevu_talepleri")
-    .select("id, muvekkil_id, odeme_tutari, odeme_durumu")
+    .select("id, muvekkil_id, odeme_tutari, odeme_durumu, created_at")
     .eq("durum", "bekliyor")
     .is("avukat_id", null)
     .not("odeme_durumu", "in", "(odendi,muaf)")
     .lt("created_at", odemesizEsik);
+  const odemesizler = (odemesizAdaylar ?? []).filter((t) => !hizliIdleri.has(t.id) || t.created_at < hizliSaklamaEsigi);
 
   const suresiDolanIdler = new Set(
     (havuzTalepleri ?? [])
@@ -180,5 +224,5 @@ export async function GET(request) {
     sonuclar.push({ talepId: talep.id, iadeBasarili, durumGuncellendi });
   }
 
-  return NextResponse.json({ islenenSayisi: sonuclar.length, sonuclar, havuzaDonenler, hatirlatilanlar, sabahSmsler });
+  return NextResponse.json({ islenenSayisi: sonuclar.length, sonuclar, havuzaDonenler, hatirlatilanlar, sabahSmsler, odemeHatirlatilanlar });
 }

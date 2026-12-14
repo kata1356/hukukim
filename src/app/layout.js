@@ -4,6 +4,7 @@ import CerezBilgilendirme from "@/components/CerezBilgilendirme";
 import MetaPixel from "@/components/MetaPixel";
 import GoogleEtiketi from "@/components/GoogleEtiketi";
 import KaynakYakala from "@/components/KaynakYakala";
+import ClarityEtiketi from "@/components/ClarityEtiketi";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -56,11 +57,12 @@ export default function RootLayout({ children }) {
       lang="tr"
       className={`${sora.variable} ${hankenGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" data-clarity-mask="True">
         {children}
         <CerezBilgilendirme />
         <MetaPixel />
         <GoogleEtiketi />
+        <ClarityEtiketi />
         <KaynakYakala />
         <Analytics />
       </body>

@@ -9,6 +9,7 @@ import { epostaDogrulandiMi } from "@/lib/epostaKodu";
 import { adminBildir } from "@/lib/adminBildirim";
 import { DENEME_ACIK } from "@/lib/denemeAyari";
 import { genelTalepBildir } from "@/lib/talepBildirimi";
+import { olayYaz } from "@/lib/talepOlay";
 
 const BUGUN = () => new Date().toISOString().split("T")[0];
 
@@ -161,6 +162,11 @@ export async function POST(request) {
   if (eklemeHatasi || !yeniTalep) {
     if (denemeMi) await denemeHakkiniGeriVer(supabaseAdmin, kullanici.id);
     return NextResponse.json({ hata: "Talep oluşturulamadı." }, { status: 500 });
+  }
+
+  // Açılış sayfası kısa formundan gelen talep (sunucuda işaretli hesap): ödeme bekleme hatırlatması için olay kaydı.
+  if (kullanici.app_metadata?.hizli_kayit === true && !denemeMi) {
+    after(() => olayYaz(yeniTalep.id, "muvekkil", "hizli_form", kullanici.id));
   }
 
   // Yönetici bildirimi: her yeni talepte (ödeme tamamlansın ya da tamamlanmasın). Müvekkil adı, telefonu ve sorun metni YOK.

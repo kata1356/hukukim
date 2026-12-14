@@ -89,6 +89,7 @@ export default function KvkkAydinlatmaMetni() {
         <li>Daily.co: görüntülü görüşme altyapısı</li>
         <li>Netgsm: SMS doğrulama kodlarının gönderilmesi</li>
         <li>Vercel: uygulamanın barındırılması</li>
+        <li>Microsoft (Microsoft Clarity): yalnızca açık rızanla, site kullanım analizi için tıklama, kaydırma ve oturum kaydı bilgileri; sayfa içeriği ve form alanları maskelenir, ad, telefon, e-posta veya talep içeriğin kaydedilmez</li>
         <li>Google (Google Ads) ve Meta (Meta Pixel): yalnızca açık rızanla, reklam ölçümü için sayfa görüntüleme ve kayıt/talep olay bilgileri; ad, telefon, e-posta veya talep içeriğin paylaşılmaz</li>
       </ul>
       <p>

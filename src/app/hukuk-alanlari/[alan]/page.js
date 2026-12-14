@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import YasalSayfaShell from "@/components/YasalSayfaShell";
 import AlanAcilis from "@/components/AlanAcilis";
+import AlanTalepKutusu from "@/components/AlanTalepKutusu";
 import { ACILIS_ALANLARI } from "@/lib/acilisAlanlari";
 
 export function generateStaticParams() {
@@ -27,6 +28,10 @@ export default async function AlanSayfasi({ params }) {
   return (
     <YasalSayfaShell baslik={veri.baslik} guncellemeTarihi="12 Aralık 2026">
       <p>{veri.aciklama}</p>
+
+      {/* Talep kutusu sayfanın en üstünde: mobilde kaydırmadan görünür. */}
+      <AlanTalepKutusu alan={veri.alan} baslik={veri.baslik} />
+
       <ul>
         {veri.konular.map((k) => (
           <li key={k}>{k}</li>
