@@ -1,6 +1,6 @@
-export default function KvkkOnay({ checked, onChange }) {
+export default function KvkkOnay({ checked, onChange, kucuk = false }) {
   return (
-    <label className="flex items-start gap-3 text-sm text-white/70">
+    <label className={`flex items-start gap-3 text-white/70 ${kucuk ? "gap-2 text-[11px] leading-tight" : "text-sm"}`}>
       <input
         type="checkbox"
         checked={checked}

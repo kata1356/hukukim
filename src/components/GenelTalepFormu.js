@@ -38,7 +38,8 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
     if (!EPOSTA_DOGRULAMA) return;
     supabase.auth.getUser().then(({ data }) => {
       const meta = data?.user?.app_metadata ?? {};
-      setEpostaTamam(meta.eposta_dogrulandi === true || Boolean(meta.provider && meta.provider !== "email"));
+      // Açılış formundan açılan hesap e-postayı ödemeden sonra, panele ilk girişte doğrular.
+      setEpostaTamam(meta.eposta_dogrulandi === true || meta.hizli_kayit === true || Boolean(meta.provider && meta.provider !== "email"));
     });
   }, []);
   const [telefonTamam, setTelefonTamam] = useState(!SMS_DOGRULAMA || Boolean(muvekkilProfil.telefon_dogrulandi));

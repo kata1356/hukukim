@@ -17,11 +17,14 @@ export default function CerezBilgilendirme() {
     <div
       role="region"
       aria-label="Çerez tercihleri"
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-2xl flex-col gap-3 rounded-xl border border-white/10 bg-gece/95 p-4 text-sm text-white/80 shadow-2xl backdrop-blur sm:flex-row sm:items-center"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-2xl flex-row items-center gap-2 border-t border-white/10 bg-gece/95 px-3 py-1.5 text-[11px] text-white/80 shadow-2xl backdrop-blur sm:inset-x-3 sm:bottom-3 sm:gap-3 sm:rounded-xl sm:border sm:p-4 sm:text-sm"
     >
-      <p className="flex-1 leading-relaxed">
-        Sitemiz zorunlu çerezleri kullanır. İzin verirsen reklam performansını ölçmek için Meta (Facebook/Instagram)
-        ölçüm çerezlerini de kullanırız.{" "}
+      <p className="min-w-0 flex-1 leading-tight sm:leading-relaxed">
+        <span className="sm:hidden">Reklam ölçüm çerezleri için iznin gerekir.</span>
+        <span className="hidden sm:inline">
+          Sitemiz zorunlu çerezleri kullanır. İzin verirsen reklam performansını ölçmek için Meta (Facebook/Instagram)
+          ölçüm çerezlerini de kullanırız.
+        </span>{" "}
         <Link href="/cerez-politikasi" className="underline hover:text-white">
           Çerez Politikası
         </Link>
@@ -30,16 +33,18 @@ export default function CerezBilgilendirme() {
         <button
           type="button"
           onClick={() => sec("ret")}
-          className="rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold text-white/80 hover:bg-white/10"
+          className="shrink-0 rounded-lg border border-white/20 px-2.5 py-1.5 text-[11px] font-semibold text-white/80 hover:bg-white/10 sm:px-4 sm:py-2 sm:text-sm"
         >
-          Yalnızca zorunlu
+          <span className="sm:hidden">Zorunlu</span>
+          <span className="hidden sm:inline">Yalnızca zorunlu</span>
         </button>
         <button
           type="button"
           onClick={() => sec("kabul")}
-          className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gece hover:bg-white/90"
+          className="shrink-0 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-gece hover:bg-white/90 sm:px-4 sm:py-2 sm:text-sm"
         >
-          Kabul et
+          <span className="sm:hidden">Kabul</span>
+          <span className="hidden sm:inline">Kabul et</span>
         </button>
       </div>
     </div>

@@ -27,10 +27,10 @@ export default async function AlanSayfasi({ params }) {
 
   return (
     <YasalSayfaShell baslik={veri.baslik} guncellemeTarihi="12 Aralık 2026">
-      <p>{veri.aciklama}</p>
-
       {/* Talep kutusu sayfanın en üstünde: mobilde kaydırmadan görünür. */}
       <AlanTalepKutusu alan={veri.alan} baslik={veri.baslik} />
+
+      <p>{veri.aciklama}</p>
 
       <ul>
         {veri.konular.map((k) => (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
@@ -44,6 +44,17 @@ export default function AlanTalepKutusu({ alan, baslik }) {
   const [bekleme, setBekleme] = useState(0);
   const [odemeIcerigi, setOdemeIcerigi] = useState(null);
   const [modalAcik, setModalAcik] = useState(false);
+  const kutuRef = useRef(null);
+  const ilkAdimRef = useRef(true);
+
+  // Adım değişince (ör. kod ekranı) kutu ekrana kaydırılır; başlık kesik kalmaz.
+  useEffect(() => {
+    if (ilkAdimRef.current) {
+      ilkAdimRef.current = false;
+      return;
+    }
+    kutuRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [adim]);
 
   useEffect(() => {
     let iptal = false;
@@ -82,6 +93,19 @@ export default function AlanTalepKutusu({ alan, baslik }) {
       if (sonuc.bekleme) setBekleme(sonuc.bekleme);
       return;
     }
+    // Yeni e-posta: kod istenmez, oturum hemen açılır ve talep kaydedilip ödemeye geçilir.
+    if (sonuc.kodGerekli === false && sonuc.tokenHash) {
+      setYukleniyor(true);
+      const { data, error } = await supabase.auth.verifyOtp({ token_hash: sonuc.tokenHash, type: "email" });
+      if (error || !data?.session) {
+        setYukleniyor(false);
+        setHata("Oturum açılamadı, lütfen tekrar dene.");
+        return;
+      }
+      await talebiOlustur(data.session.access_token);
+      return;
+    }
+    // Bu e-postayla daha önce açılmış hesap: oturum için e-posta kodu gerekir.
     setBekleme(sonuc.bekleme ?? 60);
     setAdim("kod");
   }
@@ -152,7 +176,7 @@ export default function AlanTalepKutusu({ alan, baslik }) {
     setBekleme(sonuc.bekleme ?? 60);
   }
 
-  const kutu = "not-prose rounded-2xl border border-turkuaz/30 bg-gece-yuzey p-4 sm:p-5";
+  const kutu = "not-prose rounded-2xl border border-turkuaz/30 bg-gece-yuzey p-3 sm:p-5";
 
   if (profil) {
     return (
@@ -172,32 +196,26 @@ export default function AlanTalepKutusu({ alan, baslik }) {
   }
 
   return (
-    <section id="talep" className={kutu}>
+    <section id="talep" ref={kutuRef} className={`${kutu} scroll-mt-4`}>
       {adim === "form" && (
-        <form onSubmit={formGonder} className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold text-white">Sorununuzu kısaca yazın</h2>
+        <form onSubmit={formGonder} className="flex flex-col gap-2">
           <TextField
-            label="Sorununuz"
+            label="Sorununuzu kısaca yazın"
             id="hizliAciklama"
             as="textarea"
-            rows={3}
+            rows={2}
             required
             value={form.aciklama}
             onChange={(e) => guncelle("aciklama", e.target.value)}
             placeholder="Durumunuzu birkaç cümleyle anlatın."
           />
-          <TextField label="Ad Soyad" id="hizliAd" type="text" autoComplete="name" required value={form.adSoyad} onChange={(e) => guncelle("adSoyad", e.target.value)} />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <TextField label="Telefon" id="hizliTelefon" type="tel" inputMode="tel" autoComplete="tel" required value={form.telefon} onChange={(e) => guncelle("telefon", e.target.value)} placeholder="05XXXXXXXXX" />
-            <TextField label="E-posta" id="hizliEposta" type="email" autoComplete="email" required value={form.eposta} onChange={(e) => guncelle("eposta", e.target.value)} />
-          </div>
+          <TextField label="Ad Soyad" etiketGizli id="hizliAd" type="text" autoComplete="name" required value={form.adSoyad} onChange={(e) => guncelle("adSoyad", e.target.value)} placeholder="Ad Soyad" />
+          <TextField label="Telefon" etiketGizli id="hizliTelefon" type="tel" inputMode="tel" autoComplete="tel" required value={form.telefon} onChange={(e) => guncelle("telefon", e.target.value)} placeholder="Telefon (05XXXXXXXXX)" />
+          <TextField label="E-posta" etiketGizli id="hizliEposta" type="email" autoComplete="email" required value={form.eposta} onChange={(e) => guncelle("eposta", e.target.value)} placeholder="E-posta" />
           <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.webSitesi} onChange={(e) => guncelle("webSitesi", e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-          <KvkkOnay checked={kvkk} onChange={(e) => setKvkk(e.target.checked)} />
-          <p className="text-xs text-white/50">
-            Telefon veya e-posta bilgini sorun metnine yazma; avukat bilgilerini görmez, görüşme Hukukim üzerinden yapılır.
-          </p>
+          <KvkkOnay kucuk checked={kvkk} onChange={(e) => setKvkk(e.target.checked)} />
           {hata && (
-            <p className="rounded-lg bg-red-500/10 px-4 py-2.5 text-sm text-red-400 ring-1 ring-red-500/20">
+            <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400 ring-1 ring-red-500/20">
               {hata}{" "}
               {hesapVar && (
                 <Link href="/giris" className="font-semibold underline">
@@ -206,12 +224,14 @@ export default function AlanTalepKutusu({ alan, baslik }) {
               )}
             </p>
           )}
+          <p className="text-center text-xs font-semibold text-white">
+            Görüşme ücreti: {VARSAYILAN_PAKET.tutar} TL – ödeme bir sonraki adımda
+          </p>
           <Button type="submit" yukleniyor={yukleniyor}>
             Devam Et
           </Button>
-          <p className="text-xs text-white/50">
-            Sonraki adımda e-postana 6 haneli bir kod göndereceğiz. Doğrulamadan sonra {VARSAYILAN_PAKET.dakika} dakikalık görüşme için ödeme
-            adımı açılır ({VARSAYILAN_PAKET.tutar} TL). Zaten üye misin? <Link href="/giris" className="text-turkuaz">Giriş yap</Link>
+          <p className="text-center text-xs text-white/50">
+            Telefon veya e-posta bilgisini sorun metnine yazma; avukat bilgilerini görmez. Zaten üye misin? <Link href="/giris" className="text-turkuaz">Giriş yap</Link>
           </p>
         </form>
       )}

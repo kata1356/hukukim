@@ -19,7 +19,7 @@ async function apiPost(yol, govde) {
 }
 
 // Talep açmadan önce e-posta adresine gelen 6 haneli kodu doğrulatır (SMS kapalıyken). Başarılı olunca onTamam() çağrılır.
-export default function EpostaDogrulama({ eposta, onTamam }) {
+export default function EpostaDogrulama({ eposta, onTamam, aciklama }) {
   const [kod, setKod] = useState("");
   const [kodGonderildi, setKodGonderildi] = useState(false);
   const [yukleniyor, setYukleniyor] = useState(false);
@@ -65,7 +65,7 @@ export default function EpostaDogrulama({ eposta, onTamam }) {
       <p className="text-sm text-white/60">
         {kodGonderildi
           ? `${eposta ?? "E-posta adresine"} 6 haneli bir kod gönderdik. Kod 10 dakika geçerlidir.`
-          : "Talep açabilmek için e-posta adresini doğrulaman gerekiyor. Adresine 6 haneli bir kod göndereceğiz."}
+          : aciklama ?? "Talep açabilmek için e-posta adresini doğrulaman gerekiyor. Adresine 6 haneli bir kod göndereceğiz."}
       </p>
 
       {!kodGonderildi ? (

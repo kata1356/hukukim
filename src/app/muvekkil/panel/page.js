@@ -17,6 +17,7 @@ import Spinner from "@/components/Spinner";
 import Modal from "@/components/Modal";
 import GenelTalepFormu from "@/components/GenelTalepFormu";
 import IyzicoOdemeFormu from "@/components/IyzicoOdemeFormu";
+import EpostaDogrulama from "@/components/EpostaDogrulama";
 import DurumRozeti from "@/components/DurumRozeti";
 import GorusmeSekliEtiketi from "@/components/GorusmeSekliEtiketi";
 import StatKarti from "@/components/StatKarti";
@@ -89,6 +90,8 @@ export default function MuvekkilPanel() {
   const [oncekiTalep, setOncekiTalep] = useState(null);
   // Ödemesi tamamlanmamış talep için ödeme formu (açılış formundan gelen ya da ödemeyi yarıda bırakan müvekkil).
   const [odemeIcerigi, setOdemeIcerigi] = useState(null);
+  // Açılış formundan açılan hesap: e-posta, ödemeden sonra panele ilk girişte kodla doğrulanır.
+  const [epostaDogrulamaGerekli, setEpostaDogrulamaGerekli] = useState(false);
   const [odemeBaslatiliyor, setOdemeBaslatiliyor] = useState(false);
   const otomatikOdemeDenendiRef = useRef(false);
   const [basariMesaji, setBasariMesaji] = useState(() => {
@@ -217,6 +220,8 @@ export default function MuvekkilPanel() {
       await gonderilenTalepleriGetir(user.id);
 
       if (iptalEdildi) return;
+      const meta = user.app_metadata ?? {};
+      setEpostaDogrulamaGerekli(meta.hizli_kayit === true && meta.eposta_dogrulandi !== true);
       setProfil(muvekkilProfili);
       setSayfaYukleniyor(false);
     }
@@ -360,6 +365,22 @@ export default function MuvekkilPanel() {
   const onaylananSayisi = gonderilenTalepler.filter((t) => t.durum === "kabul").length;
   const odemeTamamMi = (t) => t.odeme_durumu === "odendi" || t.odeme_durumu === "muaf";
   const bekleyenOdemeTalebi = gonderilenTalepler.find((t) => t.odeme_durumu === "gerekli" && t.durum === "bekliyor" && t.odeme_tutari > 0);
+
+  // Ödemesi tamamlanmış (ya da bekleyen ödemesi olmayan) açılış formu hesabı, panele girmeden önce e-postasını doğrular.
+  if (epostaDogrulamaGerekli && !bekleyenOdemeTalebi) {
+    return (
+      <div className="flex min-h-full flex-1 items-center justify-center bg-gece px-6 py-10">
+        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-gece-yuzey p-6">
+          <h1 className="mb-3 text-xl font-bold text-white">E-postanı doğrula</h1>
+          <EpostaDogrulama
+            eposta={profil?.email}
+            onTamam={() => setEpostaDogrulamaGerekli(false)}
+            aciklama="Hesabını güvene almak için e-posta adresini doğrulaman gerekiyor. Adresine 6 haneli bir kod göndereceğiz."
+          />
+        </div>
+      </div>
+    );
+  }
   const ilkGorusmeMi = DENEME_ACIK && !gonderilenTalepler.some(
     (t) => t.odeme_durumu === "odendi" || (t.odeme_durumu === "muaf" && t.durum !== "iptal")
   );

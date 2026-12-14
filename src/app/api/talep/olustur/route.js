@@ -43,7 +43,8 @@ export async function POST(request) {
   const kullanici = kullaniciVerisi.user;
 
   // SMS kapalıyken talep açmadan önce e-posta doğrulaması gerekir (Google/Apple girişi doğrulanmış sayılır).
-  if (EPOSTA_DOGRULAMA && !epostaDogrulandiMi(kullanici)) {
+  // Açılış formundan açılan hesap (hizli_kayit) bu aşamada muaftır: e-posta, ödemeden sonra panele ilk girişte doğrulanır.
+  if (EPOSTA_DOGRULAMA && !epostaDogrulandiMi(kullanici) && kullanici.app_metadata?.hizli_kayit !== true) {
     return NextResponse.json({ hata: "Talep açmak için önce e-posta adresini doğrulamalısın.", kod: "eposta_dogrulama" }, { status: 403 });
   }
   const { hedefSehir, hedefUzmanlikAlani, konu, aciklama, gorusmeSekli, paketDakika, acil, telefon, kaynak } =

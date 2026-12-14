@@ -2,6 +2,7 @@ export default function TextField({
   label,
   id,
   as = "input",
+  etiketGizli = false,
   children,
   ...kalan
 }) {
@@ -23,7 +24,7 @@ export default function TextField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold text-white">
+      <label htmlFor={id} className={etiketGizli ? "sr-only" : "text-sm font-semibold text-white"}>
         {label}
       </label>
       {as === "textarea" ? (
