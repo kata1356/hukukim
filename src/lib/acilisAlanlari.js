@@ -28,4 +28,11 @@ export const ACILIS_ALANLARI = {
       "İcra takibine itiraz, ödeme emri ve haciz konularında çalışan baro kayıtlı bağımsız avukatları gör.",
     konular: ["İcra takibine itiraz", "Ödeme emri tebliği", "Maaş haczi", "İtiraz süreleri"],
   },
+  ceza: {
+    baslik: "Ceza Hukuku",
+    alan: "Ceza Hukuku",
+    aciklama:
+      "Şantaj, tehdit, dolandırıcılık ve soruşturma konularında çalışan baro kayıtlı bağımsız avukatları gör.",
+    konular: ["Şantaj ve tehdit", "Dolandırıcılık ve güveni kötüye kullanma", "Savcılık soruşturması ve ifade", "Suç duyurusu ve şikâyet"],
+  },
 };
