@@ -14,7 +14,7 @@ export const SSS_LISTESI = [
   {
     soru: "Görüşme ücreti ne kadar?",
     cevap:
-      "Görüşme süresi ve ücreti, görüşme başlamadan önce size açıkça gösterilir. Süreyi paket ya da ek süre olarak siz seçersiniz.",
+      "Görüşme süresi ve ücreti, görüşme başlamadan önce size açıkça gösterilir. İlk 5 dakika ücretsiz denemedir (telefon numarası başına bir kez, kart bilgisi gerekmez); sonrası için paket ya da ek süre seçersiniz.",
   },
   {
     soru: "Görüşmeler kaydediliyor mu?",

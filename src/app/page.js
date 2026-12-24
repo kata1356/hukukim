@@ -132,7 +132,7 @@ export default async function AnaSayfa() {
       ? { deger: `${dogrulanmisSayisi}`, etiket: "Doğrulanmış avukat" }
       : { deger: "Baro", etiket: "Sicil doğrulaması" },
     { deger: "Tarayıcı", etiket: "Uygulamasız görüşme" },
-    { deger: "Önceden", etiket: "Ücret gösterilir" },
+    { deger: "5 dk", etiket: "Ücretsiz deneme" },
     { deger: "KVKK", etiket: "Uyumlu süreç" },
   ];
 
@@ -432,7 +432,7 @@ export default async function AnaSayfa() {
               </div>
               <p className="mt-6 flex items-start gap-2 rounded-xl bg-white/5 px-4 py-3 text-xs leading-relaxed text-white/40">
                 <IconOnay className="mt-0.5 h-4 w-4 shrink-0 text-turkuaz" />
-                Görüntülü görüşme tarayıcından başlar,
+                İlk 5 dakikalık görüşmen ücretsiz. Görüntülü görüşme tarayıcından başlar,
                 uygulama kurmana gerek yok.
               </p>
             </div>
@@ -474,7 +474,7 @@ export default async function AnaSayfa() {
               <p className="text-sm font-semibold text-white/70">Toplam süre</p>
               <p className="mt-2 font-heading text-5xl font-extrabold text-turkuaz">3 adım</p>
               <p className="mt-3 text-sm text-white/60">
-                Kaydol, avukatı bul, talebini gönder. Kayıt ücretsizdir.
+                Kaydol, avukatı bul, talebini gönder. Kayıt ücretsiz, ilk 5 dakika ücretsiz deneme.
               </p>
               <Link
                 href="/muvekkil/kayit"
@@ -569,7 +569,7 @@ export default async function AnaSayfa() {
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-2xl font-bold text-white sm:text-3xl">Ücretler</h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/60">
-              Görüşme ücreti, seçtiğin süreye göre belirlenir ve ödeme öncesinde açıkça gösterilir.
+              İlk 5 dakika ücretsiz deneme (telefon numarası başına bir kez, kart gerekmez). Sonrasında görüşme ücreti, seçtiğin süreye göre belirlenir ve ödeme öncesinde açıkça gösterilir.
               Ödeme iyzico güvencesiyle alınır. Hukukim hukuki hizmet vermez; hukuki hizmeti
               platformdaki bağımsız avukatlar sunar.
             </p>
@@ -794,7 +794,7 @@ export default async function AnaSayfa() {
             </div>
 
             <p className="relative mt-4 text-xs text-white/50">
-              Kayıt ücretsiz · Hesabını istediğin an silebilirsin
+              Kayıt ücretsiz · İlk 5 dakika ücretsiz deneme · Hesabını istediğin an silebilirsin
             </p>
           </div>
         </section>

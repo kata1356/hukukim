@@ -13,6 +13,7 @@ import KvkkOnay from "@/components/KvkkOnay";
 import { GORUSME_PAKETLERI } from "@/lib/odemeYardimci";
 import { googleTalepDonusumu } from "@/lib/googleEtiketi";
 import { kayitKaynagiGetir, talepKaynagiGetir } from "@/lib/kayitKaynagi";
+import { DENEME_ACIK } from "@/lib/denemeAyari";
 
 const VARSAYILAN_PAKET = GORUSME_PAKETLERI[0];
 // Reklamlar İstanbul'a yönlendirildiği için kısa formda şehir sorulmaz; talep İstanbul olarak kaydedilir.
@@ -25,7 +26,7 @@ async function apiPost(yol, govde, token) {
     body: JSON.stringify(govde),
   });
   const sonuc = await yanit.json().catch(() => ({}));
-  return { ok: yanit.ok, sonuc };
+  return { ok: yanit.ok, sonuc, durum: yanit.status };
 }
 
 // Reklam açılış sayfasının en üstündeki talep kutusu.
@@ -43,6 +44,8 @@ export default function AlanTalepKutusu({ alan, baslik }) {
   const [hesapVar, setHesapVar] = useState(false);
   const [bekleme, setBekleme] = useState(0);
   const [odemeIcerigi, setOdemeIcerigi] = useState(null);
+  const [ucretsizTalep, setUcretsizTalep] = useState(false);
+  const [ilkGorusmeMi, setIlkGorusmeMi] = useState(false);
   const [modalAcik, setModalAcik] = useState(false);
   const kutuRef = useRef(null);
   const ilkAdimRef = useRef(true);
@@ -61,7 +64,15 @@ export default function AlanTalepKutusu({ alan, baslik }) {
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data?.user) return;
       const { data: muvekkil } = await supabase.from("muvekkiller").select("*").eq("id", data.user.id).maybeSingle();
-      if (!iptal && muvekkil) setProfil(muvekkil);
+      if (iptal || !muvekkil) return;
+      const { count } = await supabase
+        .from("randevu_talepleri")
+        .select("id", { count: "exact", head: true })
+        .eq("muvekkil_id", data.user.id)
+        .or("odeme_durumu.eq.odendi,and(odeme_durumu.eq.muaf,durum.neq.iptal)");
+      if (iptal) return;
+      setIlkGorusmeMi(DENEME_ACIK && !count);
+      setProfil(muvekkil);
     });
     return () => {
       iptal = true;
@@ -118,20 +129,26 @@ export default function AlanTalepKutusu({ alan, baslik }) {
       const { data } = await supabase.auth.getSession();
       token = data?.session?.access_token;
     }
-    const { ok, sonuc } = await apiPost(
+    const talepGovdesi = {
+      hedefSehir: VARSAYILAN_SEHIR,
+      telefon: form.telefon,
+      hedefUzmanlikAlani: alan,
+      konu: `${baslik}: ${form.aciklama.slice(0, 60)}`,
+      aciklama: form.aciklama,
+      gorusmeSekli: "goruntulu",
+      kaynak: talepKaynagiGetir(),
+    };
+    // Önce ücretsiz deneme denenir; telefon numarası hakkını daha önce kullanmışsa (409) ücretli pakete düşülür.
+    let ucretsiz = DENEME_ACIK;
+    let { ok, sonuc, durum } = await apiPost(
       "/api/talep/olustur",
-      {
-        hedefSehir: VARSAYILAN_SEHIR,
-        telefon: form.telefon,
-        hedefUzmanlikAlani: alan,
-        konu: `${baslik}: ${form.aciklama.slice(0, 60)}`,
-        aciklama: form.aciklama,
-        gorusmeSekli: "goruntulu",
-        paketDakika: VARSAYILAN_PAKET.dakika,
-        kaynak: talepKaynagiGetir(),
-      },
+      { ...talepGovdesi, paketDakika: ucretsiz ? "deneme" : VARSAYILAN_PAKET.dakika },
       token
     );
+    if (!ok && ucretsiz && durum === 409) {
+      ucretsiz = false;
+      ({ ok, sonuc } = await apiPost("/api/talep/olustur", { ...talepGovdesi, paketDakika: VARSAYILAN_PAKET.dakika }, token));
+    }
     setYukleniyor(false);
     if (!ok) {
       setHata(sonuc.hata ?? "Talep kaydedilemedi, tekrar dene.");
@@ -141,8 +158,11 @@ export default function AlanTalepKutusu({ alan, baslik }) {
     // Talep kaydedildi: Google Ads "Görüşme talebi" dönüşümü ödeme beklenmeden burada tetiklenir.
     googleTalepDonusumu();
     setAdim("bitti");
-    setOdemeIcerigi(sonuc.icerik);
-    setModalAcik(true);
+    setUcretsizTalep(sonuc.ucretsiz === true);
+    if (sonuc.ucretsiz !== true) {
+      setOdemeIcerigi(sonuc.icerik);
+      setModalAcik(true);
+    }
   }
 
   async function kodDogrula(e) {
@@ -185,7 +205,7 @@ export default function AlanTalepKutusu({ alan, baslik }) {
         <div className="mt-3">
           <GenelTalepFormu
             muvekkilProfil={profil}
-            ilkGorusmeMi={false}
+            ilkGorusmeMi={ilkGorusmeMi}
             baslangicAlan={alan}
             onKapat={() => router.push("/muvekkil/panel")}
             onBasarili={(talepId) => router.push(`/muvekkil/panel?talep=${talepId}`)}
@@ -225,7 +245,9 @@ export default function AlanTalepKutusu({ alan, baslik }) {
             </p>
           )}
           <p className="text-center text-xs font-semibold text-white">
-            Görüşme ücreti: {VARSAYILAN_PAKET.tutar} TL – ödeme bir sonraki adımda
+            {DENEME_ACIK
+              ? "İlk 5 dakika ücretsiz · Kart bilgisi gerekmez"
+              : `Görüşme ücreti: ${VARSAYILAN_PAKET.tutar} TL – ödeme bir sonraki adımda`}
           </p>
           <Button type="submit" yukleniyor={yukleniyor}>
             Devam Et
@@ -281,10 +303,12 @@ export default function AlanTalepKutusu({ alan, baslik }) {
         <div className="flex flex-col gap-3">
           <h2 className="text-lg font-bold text-white">Talebin kaydedildi</h2>
           <p className="text-sm text-white/70">
-            Alanında çalışan doğrulanmış avukatlara iletilmesi için ödemeyi tamamla. Ödemeyi şimdi yapmazsan paneline girerek daha sonra tamamlayabilirsin.
+            {ucretsizTalep
+              ? "Talebin alanında çalışan doğrulanmış avukatlara iletildi. Bir avukat üstlendiğinde sana haber vereceğiz; ilk 5 dakika ücretsiz. Durumu panelinden takip edebilirsin."
+              : "Alanında çalışan doğrulanmış avukatlara iletilmesi için ödemeyi tamamla. Ödemeyi şimdi yapmazsan paneline girerek daha sonra tamamlayabilirsin."}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
-            {odemeIcerigi && (
+            {odemeIcerigi && !ucretsizTalep && (
               <Button type="button" onClick={() => setModalAcik(true)} className="w-auto">
                 Ödemeyi tamamla
               </Button>
