@@ -107,6 +107,23 @@ export async function POST(request) {
     await supabaseAdmin.from("muvekkiller").update({ sehir: hedefSehir }).eq("id", kullanici.id);
   }
 
+  // Çift gönderim koruması: son 15 dakikada aynı müvekkilin aynı metinle açtığı, avukata iletilmiş talep varsa yenisi açılmaz.
+  {
+    const { data: tekrar } = await supabaseAdmin
+      .from("randevu_talepleri")
+      .select("id, odeme_durumu")
+      .eq("muvekkil_id", kullanici.id)
+      .eq("durum", "bekliyor")
+      .eq("aciklama", aciklama)
+      .in("odeme_durumu", ["muaf", "odendi"])
+      .gte("created_at", new Date(Date.now() - 15 * 60 * 1000).toISOString())
+      .limit(1)
+      .maybeSingle();
+    if (tekrar) {
+      return NextResponse.json({ talepId: tekrar.id, ucretsiz: true, tekrar: true });
+    }
+  }
+
   // Ücretsiz deneme: numara başına bir kez, ödeme alınmaz. Hakkı önce alıyoruz
   // ki aynı numarayla eşzamanlı iki istek ikisi de deneme kullanamasın.
   if (denemeMi) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { GORUSME_SEKILLERI } from "@/lib/gorusmeSekli";
 import { SEHIRLER } from "@/lib/sehirler";
@@ -32,6 +32,8 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
   const [yukleniyor, setYukleniyor] = useState(false);
   const [hata, setHata] = useState(null);
   const [odemeToken, setOdemeToken] = useState(null);
+  const [gonderilenTalepId, setGonderilenTalepId] = useState(null);
+  const gonderiliyorRef = useRef(false);
   // null: kontrol ediliyor. Google/Apple girişi ya da kodla doğrulanmış kullanıcı doğrulanmış sayılır.
   const [epostaTamam, setEpostaTamam] = useState(EPOSTA_DOGRULAMA ? null : true);
   useEffect(() => {
@@ -50,6 +52,8 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (gonderiliyorRef.current || gonderilenTalepId) return;
+    gonderiliyorRef.current = true;
     setHata(null);
     setYukleniyor(true);
 
@@ -79,17 +83,20 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
     if (!yanit.ok) {
       setHata(sonuc.hata ?? "Talep oluşturulamadı.");
       setYukleniyor(false);
+      gonderiliyorRef.current = false;
       return;
     }
 
     setYukleniyor(false);
-    googleTalepDonusumu();
+    if (!sonuc.tekrar) googleTalepDonusumu();
 
     if (sonuc.ucretsiz) {
-      onBasarili(sonuc.talepId);
+      // Form kilitli kalır; müvekkil tek bir onay ekranı görür, tekrar gönderemez.
+      setGonderilenTalepId(sonuc.talepId);
       return;
     }
 
+    gonderiliyorRef.current = false;
     setOdemeToken(sonuc.icerik);
   }
 
@@ -114,6 +121,20 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
         />
         <Button type="button" variant="anahat" onClick={onKapat}>
           Vazgeç
+        </Button>
+      </div>
+    );
+  }
+
+  if (gonderilenTalepId) {
+    return (
+      <div className="flex flex-col gap-4 text-center">
+        <h2 className="text-lg font-bold text-white">Talebin alındı</h2>
+        <p className="text-sm text-white/70">
+          Talebin alınmıştır. En kısa sürede uygun bir avukatla eşleşeceksin; eşleşme olduğunda sana haber vereceğiz.
+        </p>
+        <Button type="button" onClick={() => onBasarili(gonderilenTalepId)}>
+          Tamam
         </Button>
       </div>
     );
