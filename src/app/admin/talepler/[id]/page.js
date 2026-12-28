@@ -12,6 +12,19 @@ import Spinner from "@/components/Spinner";
 import { GORUSME_SEKILLERI } from "@/lib/gorusmeSekli";
 import { IconGeri, IconYildirim } from "@/components/icons";
 
+// gorusme_olaylari'nda odaya giriş dışında bildirim kayıtları da tutulur; her biri kendi adıyla gösterilir.
+const OLAY_ETIKETI = {
+  giris: "Odaya giriş yapıldı",
+  avukat_goruntuledi: "Avukat talebi görüntüledi",
+  avukat_bildirimi: "Avukatlara bildirim gönderildi (girmediler)",
+  avukat_hatirlatma: "Avukatlara hatırlatma gönderildi",
+  avukat_sabah_sms: "Avukatlara sabah SMS'i gönderildi",
+  gece_talebi_bilgisi: "Müvekkile gece talebi bilgisi gönderildi",
+  musait_degil_bildirimi: "Müvekkile 'avukat müsait değil' bildirimi gönderildi",
+  odeme_hatirlatma: "Müvekkile ödeme hatırlatması gönderildi",
+  hizli_form: "Açılış formundan geldi",
+};
+
 export default function AdminTalepDetay() {
   const { id } = useParams();
   const router = useRouter();
@@ -186,7 +199,7 @@ export default function AdminTalepDetay() {
           <ul className="mt-1 flex flex-col gap-1 text-sm text-white/80">
             {girisler.map((g) => (
               <li key={g.id}>
-                {new Date(g.created_at).toLocaleString("tr-TR")} · {g.rol === "avukat" ? "Avukat" : "Müvekkil"} giriş yaptı
+                {new Date(g.created_at).toLocaleString("tr-TR")} · {OLAY_ETIKETI[g.olay] ?? `${g.rol === "avukat" ? "Avukat" : "Müvekkil"}: ${g.olay}`}
               </li>
             ))}
           </ul>
