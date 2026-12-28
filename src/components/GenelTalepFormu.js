@@ -227,7 +227,7 @@ export default function GenelTalepFormu({ muvekkilProfil, ilkGorusmeMi, onKapat,
           value={form.gorusmeSekli}
           onChange={(e) => alanGuncelle("gorusmeSekli", e.target.value)}
         >
-          {GORUSME_SEKILLERI.map((g) => (
+          {GORUSME_SEKILLERI.filter((g) => g.value === "goruntulu").map((g) => (
             <option key={g.value} value={g.value}>
               {g.label}
             </option>

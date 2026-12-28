@@ -50,6 +50,11 @@ export async function POST(request) {
   const { hedefSehir, hedefUzmanlikAlani, konu, aciklama, gorusmeSekli, paketDakika, acil, telefon, kaynak } =
     await request.json();
 
+  // Uygulama içi mesajlaşma yok: yalnızca görüntülü görüşme talebi açılabilir (eski sekme/sürümlerden gelen "mesaj" reddedilir).
+  if (gorusmeSekli !== "goruntulu") {
+    return NextResponse.json({ hata: "Şu an yalnızca görüntülü görüşme sunuyoruz. Sayfayı yenileyip tekrar dene." }, { status: 400 });
+  }
+
   const denemeMi = paketDakika === "deneme";
   if (denemeMi && !DENEME_ACIK) {
     return NextResponse.json({ hata: "Lütfen bir görüşme süresi seç." }, { status: 400 });
