@@ -27,6 +27,7 @@ const MENU = [
   { etiket: "Canlı Destek", href: "/admin/destek", Icon: IconMesaj },
   { etiket: "Gönderilen E-postalar", href: "/admin/eposta", Icon: IconTarihce },
   { etiket: "Avukatlar", href: "/admin/avukatlar", Icon: IconTerazi },
+  { etiket: "Avukatlara Duyuru", href: "/admin/duyuru", Icon: IconMesaj },
   { etiket: "Kullanıcılar", href: "/admin/kullanicilar", Icon: IconGrup },
   { etiket: "Talepler", href: "/admin/talepler", Icon: IconYayin },
   { etiket: "Talep Hunisi", href: "/admin/huni", Icon: IconPano },

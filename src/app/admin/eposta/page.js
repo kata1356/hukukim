@@ -7,6 +7,7 @@ import Spinner from "@/components/Spinner";
 
 const TURLER = {
   belge_hatirlat: "Belge hatırlatma",
+  avukat_duyuru: "Avukat duyurusu",
   destek_yanit: "Destek yanıtı",
   destek_takip: "Destek takibi",
   admin_bildirim: "Yönetici bildirimi",
