@@ -18,7 +18,7 @@ import { iptalGuncelle } from "@/lib/talepIptal";
 // otomatik iptal edip, ucretli olanlar icin iyzico uzerinden iade baslatir.
 // Ayrica ustlenilip KABUL_ZAMAN_ASIMI_DAKIKA icinde baslamayan goruntulu gorusmeleri havuza dondurur.
 // Vercel Cron (gunluk) ve Supabase pg_cron (5 dakikada bir) tarafindan cagirilir.
-// Ustlenme suresi normal talepte 60 dk, acil talepte 15 dk; hatirlatma normal talepte 20., acil talepte 5. dk
+// Ustlenme suresi normal talepte 60 dk, acil talepte 15 dk, ucretsiz deneme (muaf) talepte 24 saat; hatirlatma normal talepte 20., acil talepte 5. dk
 // (src/lib/talepSureleri.js). Normal talep sessiz saatte (23:00-08:00) olustuysa sure 08:00'de baslar.
 // Odemesi tamamlanmamis (terk edilmis odeme) talepler 15 dakikada temizlenir.
 
@@ -96,7 +96,7 @@ export async function GET(request) {
         sabahSmsler.push({ talepId: t.id, smsSayisi: sayi });
         continue;
       }
-      if (gecenDk >= hatirlatmaSuresi(t.acil) && gecenDk < ustlenmeSuresi(t.acil) && !varMi(t.id, "avukat_hatirlatma")) {
+      if (gecenDk >= hatirlatmaSuresi(t.acil) && gecenDk < ustlenmeSuresi(t.acil, t.odeme_durumu) && !varMi(t.id, "avukat_hatirlatma")) {
         const sayi = await genelTalepHatirlat(t.id);
         hatirlatilanlar.push({ talepId: t.id, smsSayisi: sayi });
       }
@@ -159,7 +159,7 @@ export async function GET(request) {
 
   const suresiDolanIdler = new Set(
     (havuzTalepleri ?? [])
-      .filter((t) => (simdi - talepBaslangicZamani(t)) / 60000 >= ustlenmeSuresi(t.acil))
+      .filter((t) => (simdi - talepBaslangicZamani(t)) / 60000 >= ustlenmeSuresi(t.acil, t.odeme_durumu))
       .map((t) => t.id)
   );
   const suresiDolanlar = (havuzTalepleri ?? []).filter((t) => suresiDolanIdler.has(t.id));

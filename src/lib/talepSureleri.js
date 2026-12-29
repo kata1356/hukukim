@@ -8,7 +8,11 @@ export const HATIRLATMA_ACIL_DK = 5;
 // Ödemesi tamamlanmamış (terk edilmiş ödeme) talepler eski kuralla 15 dakikada temizlenir.
 export const ODEMESIZ_TEMIZLEME_DK = 15;
 
-export const ustlenmeSuresi = (acil) => (acil ? USTLENME_SURESI_ACIL_DK : USTLENME_SURESI_NORMAL_DK);
+// Ücretsiz deneme talebinde iade edilecek para yok: avukat bulunana kadar 24 saat havuzda kalır.
+export const USTLENME_SURESI_UCRETSIZ_DK = 24 * 60;
+
+export const ustlenmeSuresi = (acil, odemeDurumu) =>
+  odemeDurumu === "muaf" ? USTLENME_SURESI_UCRETSIZ_DK : acil ? USTLENME_SURESI_ACIL_DK : USTLENME_SURESI_NORMAL_DK;
 export const hatirlatmaSuresi = (acil) => (acil ? HATIRLATMA_ACIL_DK : HATIRLATMA_NORMAL_DK);
 
 const ISTANBUL_FARKI_MS = 3 * 3600000; // UTC+3, yaz saati uygulaması yok
