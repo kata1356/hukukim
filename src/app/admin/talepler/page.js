@@ -177,7 +177,7 @@ export default function AdminTalepler() {
               )}
 
               <div className="mt-4 flex flex-wrap gap-2">
-                {talep.durum !== "kabul" && (
+                {talep.durum !== "kabul" && talep.avukat_id && (
                   <button
                     onClick={() => durumGuncelle(talep.id, "kabul")}
                     disabled={islemYukleniyor === talep.id}

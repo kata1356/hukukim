@@ -239,8 +239,8 @@ export default function AdminTalepDetay() {
           <span className="text-sm font-semibold text-white">Durum</span>
           <DurumRozeti durum={form.durum} />
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          {["bekliyor", "kabul", "red"].map((d) => (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {["bekliyor", ...(talep.avukat_id ? ["kabul"] : []), "red", "iptal"].map((d) => (
             <button
               key={d}
               type="button"
@@ -249,7 +249,7 @@ export default function AdminTalepDetay() {
                 form.durum === d ? "bg-vurgu text-yonetim" : "border border-yonetim-kenar text-white/60 hover:bg-white/5"
               }`}
             >
-              {d === "bekliyor" ? "Bekliyor" : d === "kabul" ? "Kabul Edildi" : "Reddedildi"}
+              {d === "bekliyor" ? "Bekliyor" : d === "kabul" ? "Kabul Edildi" : d === "iptal" ? "İptal" : "Reddedildi"}
             </button>
           ))}
         </div>
