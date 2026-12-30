@@ -50,6 +50,7 @@ export function useAvukatTalepleri(profil) {
         .from("randevu_talepleri")
         .select("*")
         .eq("tur", "genel")
+        .eq("durum", "bekliyor")
         .is("avukat_id", null)
         .in("odeme_durumu", ["odendi", "muaf"])
         .order("created_at", { ascending: false });
